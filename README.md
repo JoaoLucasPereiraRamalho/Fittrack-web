@@ -7,15 +7,31 @@ Painel web para treinadores acompanharem alunos. As regras de negócio pertencem
 - Node.js `24.21.0` (use `nvm use`).
 - pnpm `12.21.0`, gerenciado via Corepack.
 
-## Executar localmente
+## Ambiente local
 
-```sh
-pnpm install
-cp .env.example .env
-pnpm dev
-```
+1. Suba a API seguindo a seção "Ambiente local" do README do `fittrack-api` (`pnpm dev` lá sobe banco, armazenamento e API em `http://localhost:3000/v1`). Para usar a API de homologação, pule este passo.
+2. Instale e configure o painel:
 
-O servidor de desenvolvimento abre o painel em `http://localhost:5173`.
+   ```sh
+   corepack enable
+   pnpm install
+   cp .env.example .env
+   ```
+
+3. Escolha a API no `.env`:
+
+   | Alvo        | `VITE_API_URL`                           |
+   | ----------- | ---------------------------------------- |
+   | API local   | `http://localhost:3000/v1` (padrão)      |
+   | Homologação | URL base de homologação, incluindo `/v1` |
+
+4. Inicie o painel:
+
+   ```sh
+   pnpm dev
+   ```
+
+O servidor de desenvolvimento abre o painel em `http://localhost:5173`. O Vite lê o `.env` só ao iniciar: depois de trocar a API, pare e rode `pnpm dev` de novo. Para navegar pelas telas sem login enquanto a sessão real não existe, use `VITE_DEV_BYPASS_AUTH=true`.
 
 ## Variáveis de ambiente
 
@@ -24,7 +40,7 @@ O servidor de desenvolvimento abre o painel em `http://localhost:5173`.
 | `VITE_API_URL`         | Sim         | URL base da API, incluindo o prefixo `/v1`.                                                     |
 | `VITE_DEV_BYPASS_AUTH` | Não         | `true` libera temporariamente as rotas do painel durante o desenvolvimento. O padrão é `false`. |
 
-Para a API local, use `http://localhost:3000/v1`. Para homologação, defina `VITE_API_URL` com a URL base fornecida pelo ambiente. Arquivos `.env*`, exceto `.env.example`, não devem ser versionados.
+Arquivos `.env*`, exceto `.env.example`, não devem ser versionados.
 
 O bypass é apenas uma conveniência de desenvolvimento: quando desativado, as rotas protegidas redirecionam para `/login`. A sessão real será adicionada posteriormente; nenhum token deve ser persistido em `localStorage`.
 
