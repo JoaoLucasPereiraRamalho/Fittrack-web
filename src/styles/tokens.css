@@ -1,0 +1,67 @@
+/* TODO(design): replace these neutral values with the approved visual identity. */
+:root {
+  color-scheme: light;
+  --ft-color-surface: #ffffff;
+  --ft-color-surface-muted: #f5f5f5;
+  --ft-color-text: #171717;
+  --ft-color-text-muted: #525252;
+  --ft-color-border: #d4d4d4;
+  --ft-color-primary: #404040;
+  --ft-color-primary-contrast: #ffffff;
+  --ft-color-success: #166534;
+  --ft-color-warning: #854d0e;
+  --ft-color-error: #b91c1c;
+  --ft-color-focus: #2563eb;
+
+  --ft-font-sans: system-ui, sans-serif;
+
+  --ft-radius-sm: 0.25rem;
+  --ft-radius-md: 0.5rem;
+  --ft-radius-lg: 0.75rem;
+  --ft-shadow-sm: 0 1px 2px rgb(0 0 0 / 8%);
+  --ft-shadow-md: 0 4px 12px rgb(0 0 0 / 10%);
+
+  --ft-space-1: 0.25rem;
+  --ft-space-2: 0.5rem;
+  --ft-space-3: 0.75rem;
+  --ft-space-4: 1rem;
+  --ft-space-6: 1.5rem;
+  --ft-space-8: 2rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ft-color-surface: #171717;
+    --ft-color-surface-muted: #262626;
+    --ft-color-text: #f5f5f5;
+    --ft-color-text-muted: #a3a3a3;
+    --ft-color-border: #404040;
+    --ft-color-primary: #e5e5e5;
+    --ft-color-primary-contrast: #171717;
+    --ft-color-success: #86efac;
+    --ft-color-warning: #fde047;
+    --ft-color-error: #fca5a5;
+    --ft-color-focus: #93c5fd;
+  }
+}
+
+@theme inline {
+  --color-surface: var(--ft-color-surface);
+  --color-surface-muted: var(--ft-color-surface-muted);
+  --color-text: var(--ft-color-text);
+  --color-text-muted: var(--ft-color-text-muted);
+  --color-border: var(--ft-color-border);
+  --color-primary: var(--ft-color-primary);
+  --color-primary-contrast: var(--ft-color-primary-contrast);
+  --color-success: var(--ft-color-success);
+  --color-warning: var(--ft-color-warning);
+  --color-error: var(--ft-color-error);
+  --color-focus: var(--ft-color-focus);
+  --font-sans: var(--ft-font-sans);
+  --radius-sm: var(--ft-radius-sm);
+  --radius-md: var(--ft-radius-md);
+  --radius-lg: var(--ft-radius-lg);
+  --shadow-sm: var(--ft-shadow-sm);
+  --shadow-md: var(--ft-shadow-md);
+}

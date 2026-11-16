@@ -1,0 +1,70 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Outlet } from "react-router";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { Topbar } from "@/components/layout/Topbar";
+
+export function AppShell() {
+  const [isNavigationOpen, setIsNavigationOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const wasNavigationOpen = useRef(false);
+
+  const closeNavigation = useCallback(() => {
+    setIsNavigationOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (wasNavigationOpen.current && !isNavigationOpen) {
+      menuButtonRef.current?.focus();
+    }
+    wasNavigationOpen.current = isNavigationOpen;
+  }, [isNavigationOpen]);
+
+  useEffect(() => {
+    if (!isNavigationOpen) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        closeNavigation();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [closeNavigation, isNavigationOpen]);
+
+  return (
+    <div className="min-h-screen md:flex">
+      <a
+        className="absolute left-4 top-4 z-50 -translate-y-20 rounded-md bg-surface px-4 py-2 text-text focus:translate-y-0"
+        href="#main-content"
+      >
+        Pular para o conteúdo
+      </a>
+      <Sidebar isOpen={isNavigationOpen} onNavigate={closeNavigation} />
+      {isNavigationOpen ? (
+        <button
+          aria-label="Fechar navegação"
+          className="fixed inset-0 z-20 bg-black/40 md:hidden"
+          onClick={closeNavigation}
+          type="button"
+        />
+      ) : null}
+      <div className="min-w-0 flex-1">
+        <Topbar
+          isNavigationOpen={isNavigationOpen}
+          menuButtonRef={menuButtonRef}
+          onMenuClick={() => setIsNavigationOpen((isOpen) => !isOpen)}
+        />
+        <main
+          className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8"
+          id="main-content"
+          tabIndex={-1}
+        >
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

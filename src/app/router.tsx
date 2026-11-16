@@ -1,0 +1,93 @@
+import { createBrowserRouter, type RouteObject } from "react-router";
+import { AppShell } from "@/components/layout/AppShell";
+import { PublicLayout } from "@/components/layout/PublicLayout";
+import { RequireAuth } from "@/components/layout/RequireAuth";
+
+export const appRoutes: RouteObject[] = [
+  {
+    element: <PublicLayout />,
+    children: [
+      {
+        path: "/login",
+        lazy: async () => ({ Component: (await import("@/routes/LoginPage")).default }),
+      },
+      {
+        path: "/cadastro",
+        lazy: async () => ({
+          Component: (await import("@/routes/RegistrationPage")).default,
+        }),
+      },
+      {
+        path: "/esqueci-senha",
+        lazy: async () => ({
+          Component: (await import("@/routes/ForgotPasswordPage")).default,
+        }),
+      },
+      {
+        path: "/redefinir-senha",
+        lazy: async () => ({
+          Component: (await import("@/routes/ResetPasswordPage")).default,
+        }),
+      },
+      {
+        path: "*",
+        lazy: async () => ({
+          Component: (await import("@/routes/NotFoundPage")).default,
+        }),
+      },
+    ],
+  },
+  {
+    element: (
+      <RequireAuth>
+        <AppShell />
+      </RequireAuth>
+    ),
+    children: [
+      {
+        path: "/",
+        lazy: async () => ({
+          Component: (await import("@/routes/DashboardPage")).default,
+        }),
+      },
+      {
+        path: "/alunos",
+        lazy: async () => ({
+          Component: (await import("@/routes/StudentsPage")).default,
+        }),
+      },
+      {
+        path: "/alunos/:alunoId",
+        lazy: async () => ({
+          Component: (await import("@/routes/StudentDetailsPage")).default,
+        }),
+      },
+      {
+        path: "/biblioteca",
+        lazy: async () => ({
+          Component: (await import("@/routes/LibraryPage")).default,
+        }),
+      },
+      {
+        path: "/treinos",
+        lazy: async () => ({
+          Component: (await import("@/routes/WorkoutsPage")).default,
+        }),
+      },
+      {
+        path: "/mensagens",
+        lazy: async () => ({
+          Component: (await import("@/routes/MessagesPage")).default,
+        }),
+      },
+      {
+        path: "/configuracoes",
+        lazy: async () => ({
+          Component: (await import("@/routes/SettingsPage")).default,
+        }),
+      },
+    ],
+  },
+];
+
+export const appRouter = createBrowserRouter(appRoutes);
