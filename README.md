@@ -33,6 +33,24 @@ Painel web para treinadores acompanharem alunos. As regras de negócio pertencem
 
 O servidor de desenvolvimento abre o painel em `http://localhost:5173`. O Vite lê o `.env` só ao iniciar: depois de trocar a API, pare e rode `pnpm dev` de novo. Para navegar pelas telas sem login enquanto a sessão real não existe, use `VITE_DEV_BYPASS_AUTH=true`.
 
+## Homologação
+
+O painel é publicado como site estático no Cloudflare Pages. Com o CI verde na `master`, o workflow `Deploy staging` gera o build com `VITE_API_URL` apontando para a API de homologação e publica a pasta `dist/` com o commit que passou no CI. Sem um `404.html`, o Cloudflare Pages trata o site como SPA: rotas como `/alunos` funcionam ao recarregar a página.
+
+Configuração inicial (uma vez):
+
+1. No Cloudflare, crie um projeto Pages com upload direto e um token de API com a permissão Account > Cloudflare Pages > Edit.
+2. No GitHub, em Settings > Environments, crie o ambiente `staging` com:
+
+   | Tipo     | Nome                       | Valor                                      |
+   | -------- | -------------------------- | ------------------------------------------ |
+   | Secret   | `CLOUDFLARE_API_TOKEN`     | Token de API do Cloudflare                 |
+   | Secret   | `CLOUDFLARE_ACCOUNT_ID`    | ID da conta do Cloudflare                  |
+   | Variable | `CLOUDFLARE_PAGES_PROJECT` | Nome do projeto no Cloudflare Pages        |
+   | Variable | `STAGING_API_URL`          | URL da API de homologação, incluindo `/v1` |
+
+O bypass de desenvolvimento fica sempre desligado no build de homologação.
+
 ## Variáveis de ambiente
 
 | Variável               | Obrigatória | Descrição                                                                                       |

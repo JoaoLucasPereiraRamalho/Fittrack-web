@@ -1,0 +1,52 @@
+name: Deploy staging
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Gerar o site apontando para a API de homologação
+        env:
+          VITE_API_URL: ${{ vars.STAGING_API_URL }}
+          VITE_DEV_BYPASS_AUTH: "false"
+        run: |
+          if [ -z "$VITE_API_URL" ]; then
+            echo "::error::Defina a variável STAGING_API_URL no ambiente staging do repositório."
+            exit 1
+          fi
+          pnpm build
+      - name: Publicar no Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: >-
+          npx --yes wrangler@4.156.2 pages deploy dist
+          --project-name="$PAGES_PROJECT"
+          --branch=master
+          --commit-hash="$COMMIT_SHA"
