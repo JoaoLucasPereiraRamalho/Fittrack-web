@@ -1,5 +1,6 @@
 import { appEnv } from "@/app/env";
 import { ApiError } from "@/api/errors";
+import { reportError } from "@/lib/error-tracking";
 
 export interface ApiRequestOptions extends Omit<RequestInit, "body" | "credentials"> {
   body?: unknown;
@@ -31,6 +32,10 @@ export async function apiRequest<T>(
   const requestHeaders = new Headers(headers);
   requestHeaders.set("Accept", "application/json");
   requestHeaders.set("X-Client", "web");
+  // Gerado aqui para o mesmo id aparecer no Sentry da web e no da API, mesmo se a resposta
+  // não expuser o cabeçalho (CORS).
+  const sentRequestId = crypto.randomUUID();
+  requestHeaders.set("X-Request-Id", sentRequestId);
 
   if (body !== undefined) {
     requestHeaders.set("Content-Type", "application/json");
@@ -46,21 +51,23 @@ export async function apiRequest<T>(
     credentials: "include",
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const requestId = response.headers.get("X-Request-Id");
+  const requestId = response.headers.get("X-Request-Id") ?? sentRequestId;
   let payload: unknown;
 
   try {
     payload = await response.json();
   } catch {
     if (!response.ok) {
-      throw ApiError.fromResponse(
-        response.status,
-        null,
-        requestId,
-        response.headers.get("Retry-After"),
+      throw reported(
+        ApiError.fromResponse(
+          response.status,
+          null,
+          requestId,
+          response.headers.get("Retry-After"),
+        ),
       );
     }
-    throw ApiError.invalidResponse(response.status, requestId);
+    throw reported(ApiError.invalidResponse(response.status, requestId));
   }
 
   if (!response.ok) {
@@ -74,14 +81,29 @@ export async function apiRequest<T>(
       // TODO(auth): refresh the in-memory access token and retry once in FT-14.
       void _refreshSession;
     }
-    throw apiError;
+    throw reported(apiError);
   }
 
   if (!isApiEnvelope<T>(payload)) {
-    throw ApiError.invalidResponse(response.status, requestId);
+    throw reported(ApiError.invalidResponse(response.status, requestId));
   }
 
   return { data: payload.data, requestId };
+}
+
+/**
+ * Falha do servidor (5xx) ou resposta fora do contrato vai para o serviço de erros com o
+ * requestId. 4xx são situações esperadas e ficam só na tela.
+ */
+function reported(error: ApiError): ApiError {
+  if (error.status >= 500 || error.code === "INVALID_API_RESPONSE") {
+    reportError(error, {
+      requestId: error.requestId,
+      status: error.status,
+      code: error.code,
+    });
+  }
+  return error;
 }
 
 function isApiEnvelope<T>(value: unknown): value is ApiEnvelope<T> {

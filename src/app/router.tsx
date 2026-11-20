@@ -2,10 +2,12 @@ import { createBrowserRouter, type RouteObject } from "react-router";
 import { AppShell } from "@/components/layout/AppShell";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { RequireAuth } from "@/components/layout/RequireAuth";
+import { RouteErrorBoundary } from "@/components/layout/RouteErrorBoundary";
 
 export const appRoutes: RouteObject[] = [
   {
     element: <PublicLayout />,
+    errorElement: <RouteErrorBoundary />,
     children: [
       {
         path: "/login",
@@ -43,6 +45,7 @@ export const appRoutes: RouteObject[] = [
         <AppShell />
       </RequireAuth>
     ),
+    errorElement: <RouteErrorBoundary />,
     children: [
       {
         path: "/",

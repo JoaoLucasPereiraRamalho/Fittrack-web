@@ -53,12 +53,18 @@ O bypass de desenvolvimento fica sempre desligado no build de homologação.
 
 ## Variáveis de ambiente
 
-| Variável               | Obrigatória | Descrição                                                                                       |
-| ---------------------- | ----------- | ----------------------------------------------------------------------------------------------- |
-| `VITE_API_URL`         | Sim         | URL base da API, incluindo o prefixo `/v1`.                                                     |
-| `VITE_DEV_BYPASS_AUTH` | Não         | `true` libera temporariamente as rotas do painel durante o desenvolvimento. O padrão é `false`. |
+| Variável                  | Obrigatória | Descrição                                                                                                |
+| ------------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| `VITE_API_URL`            | Sim         | URL base da API, incluindo o prefixo `/v1`.                                                              |
+| `VITE_DEV_BYPASS_AUTH`    | Não         | `true` libera temporariamente as rotas do painel durante o desenvolvimento. O padrão é `false`.          |
+| `VITE_SENTRY_DSN`         | Não         | DSN do projeto no Sentry. Vazio desliga o rastreamento de erros.                                         |
+| `VITE_SENTRY_ENVIRONMENT` | Não         | Ambiente mostrado no Sentry (ex.: `staging`). O padrão é o modo do Vite (`development` ou `production`). |
 
 Arquivos `.env*`, exceto `.env.example`, não devem ser versionados.
+
+### Rastreamento de erros
+
+Com `VITE_SENTRY_DSN` definido, vão para o Sentry: erros de renderização (handlers do `createRoot` e o `errorElement` das rotas) e respostas `5xx` ou fora do formato da API, com a tag `requestId`. Cada chamada à API envia um `X-Request-Id` gerado no navegador, que a API reaproveita, então o mesmo id aparece no Sentry da web, no da API e nos logs. Erros `4xx` não são enviados. Antes do envio saem e-mails, cabeçalhos, cookies, corpo, query das URLs e os campos sensíveis; do usuário vai só o id. O DSN pode ficar no bundle: ele só permite enviar eventos. Em homologação, o workflow `Deploy staging` lê o DSN da variável `STAGING_SENTRY_DSN` do repositório.
 
 O bypass é apenas uma conveniência de desenvolvimento: quando desativado, as rotas protegidas redirecionam para `/login`. A sessão real será adicionada posteriormente; nenhum token deve ser persistido em `localStorage`.
 

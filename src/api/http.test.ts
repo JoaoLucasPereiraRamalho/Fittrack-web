@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/api/errors";
 import { apiRequest } from "@/api/http";
+import { reportError } from "@/lib/error-tracking";
+
+vi.mock("@/lib/error-tracking", () => ({ reportError: vi.fn() }));
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 describe("apiRequest", () => {
   beforeEach(() => {
@@ -27,6 +32,40 @@ describe("apiRequest", () => {
     expect(init?.credentials).toBe("include");
     expect(headers.get("Accept")).toBe("application/json");
     expect(headers.get("X-Client")).toBe("web");
+    expect(headers.get("X-Request-Id")).toMatch(UUID);
+  });
+
+  it("usa o X-Request-Id enviado quando a resposta não expõe o cabeçalho", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ data: {} })));
+
+    const result = await apiRequest("/students");
+    const headers = vi.mocked(fetch).mock.calls[0]?.[1]?.headers as Headers;
+
+    expect(result.requestId).toBe(headers.get("X-Request-Id"));
+  });
+
+  it("reporta 5xx ao serviço de erros com o requestId", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "Erro interno.",
+            traceId: "req-500",
+          },
+        }),
+        { status: 500, headers: { "X-Request-Id": "req-500" } },
+      ),
+    );
+
+    const error = await apiRequest("/students").catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(reportError).toHaveBeenCalledWith(error, {
+      requestId: "req-500",
+      status: 500,
+      code: "INTERNAL_ERROR",
+    });
   });
 
   it("converte erros 422 em ApiError com erros por campo", async () => {
@@ -59,6 +98,7 @@ describe("apiRequest", () => {
     await expect(request).rejects.toMatchObject({
       details: { email: ["E-mail inválido"] },
     });
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it("preserva o cabeçalho Retry-After em erros 429", async () => {
@@ -84,5 +124,9 @@ describe("apiRequest", () => {
     await expect(apiRequest("/students")).rejects.toMatchObject({
       code: "INVALID_API_RESPONSE",
     });
+    expect(reportError).toHaveBeenCalledWith(
+      expect.any(ApiError),
+      expect.objectContaining({ code: "INVALID_API_RESPONSE" }),
+    );
   });
 });
