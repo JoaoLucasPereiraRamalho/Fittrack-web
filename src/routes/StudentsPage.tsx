@@ -1,10 +1,5 @@
-import { PlaceholderPage } from "@/routes/PlaceholderPage";
+import { StudentsScreen } from "@/features/students";
 
 export default function StudentsPage() {
-  return (
-    <PlaceholderPage
-      description="Acompanhe os alunos vinculados à sua conta."
-      title="Alunos"
-    />
-  );
+  return <StudentsScreen />;
 }

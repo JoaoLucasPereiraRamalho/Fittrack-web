@@ -50,14 +50,18 @@ export function AppShell({
   }, [closeNavigation, isNavigationOpen]);
 
   return (
-    <div className="min-h-screen md:flex">
+    <div className="min-h-screen bg-surface-muted md:flex">
       <a
         className="absolute left-4 top-4 z-50 -translate-y-20 rounded-md bg-surface px-4 py-2 text-text focus:translate-y-0"
         href="#main-content"
       >
         Pular para o conteúdo
       </a>
-      <Sidebar isOpen={isNavigationOpen} onNavigate={closeNavigation} />
+      <Sidebar
+        isOpen={isNavigationOpen}
+        onNavigate={closeNavigation}
+        userName={user?.name ?? null}
+      />
       {isNavigationOpen ? (
         <button
           aria-label="Fechar navegação"
@@ -73,7 +77,6 @@ export function AppShell({
           menuButtonRef={menuButtonRef}
           onLogout={onLogout}
           onMenuClick={() => setIsNavigationOpen((isOpen) => !isOpen)}
-          userName={user?.name ?? null}
         />
         <main
           className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8"

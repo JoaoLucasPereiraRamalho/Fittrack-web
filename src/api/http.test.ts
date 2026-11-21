@@ -27,7 +27,11 @@ describe("apiRequest", () => {
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
     const headers = init?.headers as Headers;
 
-    expect(result).toEqual({ data: { ready: true }, requestId: "request-123" });
+    expect(result).toEqual({
+      data: { ready: true },
+      page: null,
+      requestId: "request-123",
+    });
     expect(url).toBe("http://localhost:3000/v1/students");
     expect(init?.credentials).toBe("include");
     expect(headers.get("Accept")).toBe("application/json");

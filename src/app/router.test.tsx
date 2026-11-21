@@ -45,7 +45,7 @@ describe("rotas da aplicação", () => {
       ["/alunos"],
     );
 
-    expect(await screen.findByRole("link", { name: "Alunos" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Meus alunos" })).toHaveAttribute(
       "aria-current",
       "page",
     );

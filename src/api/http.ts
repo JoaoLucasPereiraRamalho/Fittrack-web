@@ -9,8 +9,17 @@ export interface ApiRequestOptions extends Omit<RequestInit, "body" | "credentia
   auth?: boolean;
 }
 
+// TODO(contrato): trocar pelo tipo de página do cliente gerado a partir do OpenAPI.
+export interface ApiPage {
+  limit: number;
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
 export interface ApiResponse<T> {
   data: T;
+  /** Só nas listas paginadas por cursor (`{ data, page }`). */
+  page: ApiPage | null;
   requestId: string | null;
 }
 
@@ -65,7 +74,7 @@ async function send<T>(
   });
   const requestId = response.headers.get("X-Request-Id") ?? sentRequestId;
   if (response.status === 204) {
-    return { data: undefined as T, requestId };
+    return { data: undefined as T, page: null, requestId };
   }
   let payload: unknown;
 
@@ -99,7 +108,7 @@ async function send<T>(
     throw reported(ApiError.invalidResponse(response.status, requestId));
   }
 
-  return { data: payload.data, requestId };
+  return { data: payload.data, page: readPage(payload), requestId };
 }
 
 /**
@@ -115,6 +124,21 @@ function reported(error: ApiError): ApiError {
     });
   }
   return error;
+}
+
+function readPage(payload: object): ApiPage | null {
+  if (!("page" in payload)) return null;
+  const page = payload.page;
+  return typeof page === "object" &&
+    page !== null &&
+    "hasMore" in page &&
+    typeof page.hasMore === "boolean" &&
+    "limit" in page &&
+    typeof page.limit === "number" &&
+    "nextCursor" in page &&
+    (typeof page.nextCursor === "string" || page.nextCursor === null)
+    ? { limit: page.limit, nextCursor: page.nextCursor, hasMore: page.hasMore }
+    : null;
 }
 
 function isApiEnvelope<T>(value: unknown): value is ApiEnvelope<T> {

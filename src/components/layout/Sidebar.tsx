@@ -1,21 +1,31 @@
 import { useEffect, useRef } from "react";
 import { NavLink } from "react-router";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { Icon, type IconName } from "@/components/ui/Icon";
 
 interface SidebarProps {
   isOpen: boolean;
   onNavigate: () => void;
+  userName?: string | null;
 }
 
-const navigationItems = [
-  { label: "Dashboard", to: "/", end: true },
-  { label: "Alunos", to: "/alunos" },
-  { label: "Biblioteca", to: "/biblioteca" },
-  { label: "Treinos e templates", to: "/treinos" },
-  { label: "Mensagens", to: "/mensagens" },
-  { label: "Configurações", to: "/configuracoes" },
-];
+const navigationItems: { label: string; to: string; icon: IconName; end?: boolean }[] =
+  [
+    { label: "Dashboard", to: "/", icon: "home", end: true },
+    { label: "Meus alunos", to: "/alunos", icon: "users" },
+    { label: "Treinos", to: "/treinos", icon: "pencil" },
+    { label: "Biblioteca", to: "/biblioteca", icon: "layers" },
+    { label: "Mensagens", to: "/mensagens", icon: "message" },
+    { label: "Configurações", to: "/configuracoes", icon: "sliders" },
+  ];
 
-export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  return `${words[0]?.[0] ?? ""}${words.length > 1 ? (words.at(-1)?.[0] ?? "") : ""}`.toUpperCase();
+}
+
+/** Design: menu lateral escuro do web-dashboard. */
+export function Sidebar({ isOpen, onNavigate, userName = null }: SidebarProps) {
   const firstNavigationLink = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -27,31 +37,47 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
   return (
     <aside
       aria-label="Navegação do treinador"
-      className="fixed inset-y-0 left-0 z-30 hidden w-72 -translate-x-full border-r border-border bg-surface p-5 transition-transform data-[open=true]:block data-[open=true]:translate-x-0 md:static md:block md:translate-x-0"
+      className="fixed inset-y-0 left-0 z-30 hidden w-64 -translate-x-full flex-col bg-ink p-5 text-ink-text transition-transform data-[open=true]:flex data-[open=true]:translate-x-0 md:static md:flex md:translate-x-0"
       data-open={isOpen}
     >
-      <NavLink className="mb-8 block text-lg font-semibold" onClick={onNavigate} to="/">
-        FitTrack Pro
+      <NavLink className="mb-8 block" onClick={onNavigate} to="/">
+        <BrandLogo inverted />
+        <span className="sr-only">Ir para o Dashboard</span>
       </NavLink>
-      <nav aria-label="Navegação principal" id="primary-navigation">
+      <nav aria-label="Navegação principal" className="flex-1" id="primary-navigation">
         <ul className="grid gap-1">
-          {navigationItems.map(({ label, to, end }) => (
+          {navigationItems.map(({ label, to, end, icon }) => (
             <li key={to}>
               <NavLink
                 className={({ isActive }) =>
-                  `block rounded-md px-3 py-2 text-sm ${isActive ? "bg-surface-muted font-semibold" : "text-text-muted hover:bg-surface-muted hover:text-text"}`
+                  `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium ${isActive ? "bg-primary text-on-ink" : "hover:bg-ink-2 hover:text-on-ink"}`
                 }
                 end={end}
                 onClick={onNavigate}
                 ref={to === "/" ? firstNavigationLink : undefined}
                 to={to}
               >
+                <Icon name={icon} />
                 {label}
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
+      {userName ? (
+        <div className="mt-6 flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="grid size-10 place-items-center rounded-full bg-primary-soft text-sm font-bold text-ink-2"
+          >
+            {initials(userName)}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-semibold text-on-ink">{userName}</span>
+            <span className="block text-xs">Treinador</span>
+          </span>
+        </div>
+      ) : null}
     </aside>
   );
 }
