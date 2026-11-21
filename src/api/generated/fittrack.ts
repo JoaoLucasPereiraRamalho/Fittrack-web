@@ -273,6 +273,26 @@ export type AuthVerifyEmailBody = {
   token: string;
 };
 
+export type CatalogEquipment200DataItem = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type CatalogEquipment200 = {
+  data: CatalogEquipment200DataItem[];
+};
+
+export type CatalogMuscleGroups200DataItem = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type CatalogMuscleGroups200 = {
+  data: CatalogMuscleGroups200DataItem[];
+};
+
 export type ConfigGet200Data = {
   /**
      * @maximum 9007199254740991
@@ -305,6 +325,270 @@ export type ConfigGet200Data = {
 
 export type ConfigGet200 = {
   data: ConfigGet200Data;
+};
+
+export type ExercisesListParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+  /** @maxLength 100 */
+  search?: string;
+  /** @pattern ^[A-Z][A-Z0-9_]*$ */
+  muscleGroup?: string;
+  /** @pattern ^[A-Z][A-Z0-9_]*$ */
+  equipment?: string;
+  scope?: ExercisesListScope;
+};
+
+export type ExercisesListScope = typeof ExercisesListScope[keyof typeof ExercisesListScope];
+
+
+export const ExercisesListScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+  ALL: 'ALL',
+} as const;
+
+export type ExercisesList200DataItemEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesList200DataItemMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesList200DataItemScope = typeof ExercisesList200DataItemScope[keyof typeof ExercisesList200DataItemScope];
+
+
+export const ExercisesList200DataItemScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesList200DataItem = {
+  /**
+     * Só em exercício base (RN10)
+     * @nullable
+     */
+  badgeKey: string | null;
+  equipment: ExercisesList200DataItemEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  inUse: boolean;
+  instructions: string[];
+  /** @nullable */
+  mediaType: string | null;
+  /** Mídia enviada, por URL assinada */
+  mediaUrl: string | null;
+  muscleGroup: ExercisesList200DataItemMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesList200DataItemScope;
+  thumbnailUrl: string | null;
+  /** Link externo (YouTube ou Vimeo) */
+  videoUrl: string | null;
+};
+
+export type ExercisesList200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type ExercisesList200 = {
+  data: ExercisesList200DataItem[];
+  page: ExercisesList200Page;
+};
+
+export type ExercisesDetail200DataAlternativesItemEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesDetail200DataAlternativesItemMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesDetail200DataAlternativesItemScope = typeof ExercisesDetail200DataAlternativesItemScope[keyof typeof ExercisesDetail200DataAlternativesItemScope];
+
+
+export const ExercisesDetail200DataAlternativesItemScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesDetail200DataAlternativesItem = {
+  equipment: ExercisesDetail200DataAlternativesItemEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: ExercisesDetail200DataAlternativesItemMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesDetail200DataAlternativesItemScope;
+};
+
+export type ExercisesDetail200DataEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesDetail200DataMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesDetail200DataScope = typeof ExercisesDetail200DataScope[keyof typeof ExercisesDetail200DataScope];
+
+
+export const ExercisesDetail200DataScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesDetail200Data = {
+  alternatives: ExercisesDetail200DataAlternativesItem[];
+  /**
+     * Só em exercício base (RN10)
+     * @nullable
+     */
+  badgeKey: string | null;
+  equipment: ExercisesDetail200DataEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  inUse: boolean;
+  instructions: string[];
+  /** @nullable */
+  mediaType: string | null;
+  /** Mídia enviada, por URL assinada */
+  mediaUrl: string | null;
+  muscleGroup: ExercisesDetail200DataMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesDetail200DataScope;
+  thumbnailUrl: string | null;
+  /** Link externo (YouTube ou Vimeo) */
+  videoUrl: string | null;
+};
+
+export type ExercisesDetail200 = {
+  data: ExercisesDetail200Data;
+};
+
+export type FilesRequestUploadBodyPurpose = typeof FilesRequestUploadBodyPurpose[keyof typeof FilesRequestUploadBodyPurpose];
+
+
+export const FilesRequestUploadBodyPurpose = {
+  EXERCISE_MEDIA: 'EXERCISE_MEDIA',
+  STUDENT_DOCUMENT: 'STUDENT_DOCUMENT',
+} as const;
+
+export type FilesRequestUploadBody = {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  contentType: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  fileName: string;
+  purpose: FilesRequestUploadBodyPurpose;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  sizeBytes: number;
+};
+
+export type FilesRequestUpload201DataHeaders = {[key: string]: string};
+
+export type FilesRequestUpload201Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  expiresAt: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  fileId: string;
+  headers: FilesRequestUpload201DataHeaders;
+  /** PUT direto no armazenamento, com os headers abaixo */
+  uploadUrl: string;
+};
+
+export type FilesRequestUpload201 = {
+  data: FilesRequestUpload201Data;
+};
+
+export type FilesComplete200DataPurpose = typeof FilesComplete200DataPurpose[keyof typeof FilesComplete200DataPurpose];
+
+
+export const FilesComplete200DataPurpose = {
+  EXERCISE_MEDIA: 'EXERCISE_MEDIA',
+  STUDENT_DOCUMENT: 'STUDENT_DOCUMENT',
+} as const;
+
+export type FilesComplete200DataStatus = typeof FilesComplete200DataStatus[keyof typeof FilesComplete200DataStatus];
+
+
+export const FilesComplete200DataStatus = {
+  PENDING: 'PENDING',
+  READY: 'READY',
+} as const;
+
+export type FilesComplete200Data = {
+  completedAt: string | null;
+  contentType: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  fileName: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  purpose: FilesComplete200DataPurpose;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  status: FilesComplete200DataStatus;
+};
+
+export type FilesComplete200 = {
+  data: FilesComplete200Data;
+};
+
+export type FilesDownloadUrl200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  expiresAt: string;
+  /** GET direto no armazenamento; expira em poucos minutos */
+  url: string;
+};
+
+export type FilesDownloadUrl200 = {
+  data: FilesDownloadUrl200Data;
 };
 
 export type HealthCheck200DataChecksDatabase = typeof HealthCheck200DataChecksDatabase[keyof typeof HealthCheck200DataChecksDatabase];
@@ -801,6 +1085,54 @@ export const authVerifyEmail = async (authVerifyEmailBody: AuthVerifyEmailBody, 
 
 
 
+export const getCatalogEquipmentUrl = () => {
+
+
+
+
+  return `/catalog/equipment`
+}
+
+/**
+ * @summary Equipamentos (chave e rótulo), na ordem de exibição
+ */
+export const catalogEquipment = async ( options?: Parameters<typeof apiFetch>[1]): Promise<CatalogEquipment200> => {
+
+  return apiFetch<CatalogEquipment200>(getCatalogEquipmentUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCatalogMuscleGroupsUrl = () => {
+
+
+
+
+  return `/catalog/muscle-groups`
+}
+
+/**
+ * @summary Grupamentos musculares (chave e rótulo), na ordem de exibição
+ */
+export const catalogMuscleGroups = async ( options?: Parameters<typeof apiFetch>[1]): Promise<CatalogMuscleGroups200> => {
+
+  return apiFetch<CatalogMuscleGroups200>(getCatalogMuscleGroupsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getConfigGetUrl = () => {
 
 
@@ -815,6 +1147,133 @@ export const getConfigGetUrl = () => {
 export const configGet = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ConfigGet200> => {
 
   return apiFetch<ConfigGet200>(getConfigGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getExercisesListUrl = (params?: ExercisesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/exercises?${stringifiedParams}` : `/exercises`
+}
+
+/**
+ * @summary Exercícios base e do próprio usuário, com busca e filtros
+ */
+export const exercisesList = async (params?: ExercisesListParams, options?: Parameters<typeof apiFetch>[1]): Promise<ExercisesList200> => {
+
+  return apiFetch<ExercisesList200>(getExercisesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getExercisesDetailUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/exercises/${exerciseId}`
+}
+
+/**
+ * @summary Detalhe do exercício com instruções, mídia e alternativas
+ */
+export const exercisesDetail = async (exerciseId: string, options?: Parameters<typeof apiFetch>[1]): Promise<ExercisesDetail200> => {
+
+  return apiFetch<ExercisesDetail200>(getExercisesDetailUrl(exerciseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getFilesRequestUploadUrl = () => {
+
+
+
+
+  return `/files/uploads`
+}
+
+/**
+ * @summary Pede a URL assinada de envio (tipo e tamanho declarados)
+ */
+export const filesRequestUpload = async (filesRequestUploadBody: FilesRequestUploadBody, options?: Parameters<typeof apiFetch>[1]): Promise<FilesRequestUpload201> => {
+
+  return apiFetch<FilesRequestUpload201>(getFilesRequestUploadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(filesRequestUploadBody)
+  }
+);}
+
+
+
+export const getFilesCompleteUrl = (fileId: string,) => {
+
+
+
+
+  return `/files/${fileId}/complete`
+}
+
+/**
+ * @summary Confirma o envio: confere tipo real (conteúdo) e tamanho
+ */
+export const filesComplete = async (fileId: string, options?: Parameters<typeof apiFetch>[1]): Promise<FilesComplete200> => {
+
+  return apiFetch<FilesComplete200>(getFilesCompleteUrl(fileId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+export const getFilesDownloadUrlUrl = (fileId: string,) => {
+
+
+
+
+  return `/files/${fileId}/download-url`
+}
+
+/**
+ * @summary URL assinada de download (dono ou vínculo ativo com o dono)
+ */
+export const filesDownloadUrl = async (fileId: string, options?: Parameters<typeof apiFetch>[1]): Promise<FilesDownloadUrl200> => {
+
+  return apiFetch<FilesDownloadUrl200>(getFilesDownloadUrlUrl(fileId),
   {
     ...options,
     method: 'GET'

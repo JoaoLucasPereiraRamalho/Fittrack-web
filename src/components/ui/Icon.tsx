@@ -10,6 +10,11 @@ const paths = {
   copy: "M9 9h10v10H9zM5 15V5h10",
   close: "M6 6l12 12M18 6 6 18",
   logout: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4",
+  video: "M4 7h11v10H4zM15 10.5 20 7v10l-5-3.5",
+  trophy:
+    "M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6",
+  external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
 } as const;
 
 export type IconName = keyof typeof paths;
