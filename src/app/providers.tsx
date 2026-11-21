@@ -1,13 +1,24 @@
-import { createContext, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createQueryClient } from "@/api/query-client";
+import { endSession, getSessionState, refreshAccessToken } from "@/api/session";
+import { appEnv } from "@/app/env";
 
-export type SessionStatus = "unknown" | "anonymous" | "authenticated";
+/**
+ * Ao abrir a página, tenta recuperar a sessão pelo refresh em cookie (o access token não
+ * sobrevive ao recarregar). No modo de bypass de desenvolvimento não há API: fica deslogado.
+ */
+export function SessionBootstrap({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    if (getSessionState().status !== "unknown") return;
+    if (appEnv.devBypassAuth) {
+      endSession();
+      return;
+    }
+    void refreshAccessToken();
+  }, []);
 
-export const SessionContext = createContext<SessionStatus>("unknown");
-
-export function SessionProvider({ children }: { children: ReactNode }) {
-  return <SessionContext.Provider value="unknown">{children}</SessionContext.Provider>;
+  return children;
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -15,7 +26,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SessionProvider>{children}</SessionProvider>
+      <SessionBootstrap>{children}</SessionBootstrap>
     </QueryClientProvider>
   );
 }

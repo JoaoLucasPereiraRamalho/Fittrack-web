@@ -64,21 +64,20 @@ export class ApiError extends Error {
     });
   }
 
+  /** Erros por campo do 422: `details` é `[{ field, rule, message }]` (API, seção 2). */
   getFieldErrors(): FieldErrors {
-    if (this.status !== 422 || !isRecord(this.details)) {
+    if (this.status !== 422 || !Array.isArray(this.details)) {
       return {};
     }
 
-    return Object.fromEntries(
-      Object.entries(this.details).flatMap(([field, value]) => {
-        const messages = Array.isArray(value)
-          ? value.filter((item): item is string => typeof item === "string")
-          : typeof value === "string"
-            ? [value]
-            : [];
-        return messages.length > 0 ? [[field, messages]] : [];
-      }),
-    );
+    const errors: FieldErrors = {};
+    for (const detail of this.details) {
+      if (!isRecord(detail)) continue;
+      const field = getString(detail.field);
+      const message = getString(detail.message);
+      if (field && message) (errors[field] ??= []).push(message);
+    }
+    return errors;
   }
 }
 

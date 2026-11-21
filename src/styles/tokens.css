@@ -1,25 +1,38 @@
-/* TODO(design): replace these neutral values with the approved visual identity. */
+/* Valores do design system (fittrack-figma/tokens.json). O tema escuro é derivado deles. */
 :root {
   color-scheme: light;
   --ft-color-surface: #ffffff;
-  --ft-color-surface-muted: #f5f5f5;
-  --ft-color-text: #171717;
-  --ft-color-text-muted: #525252;
-  --ft-color-border: #d4d4d4;
-  --ft-color-primary: #404040;
+  --ft-color-surface-muted: #f3f5f9;
+  --ft-color-soft: #eef1f6;
+  --ft-color-text: #0e1830;
+  --ft-color-text-secondary: #3a455c;
+  --ft-color-text-muted: #5b6478;
+  --ft-color-border: #e4e8f0;
+  --ft-color-primary: #1f6feb;
+  --ft-color-primary-hover: #1858bc;
+  --ft-color-primary-soft: #dce9fd;
+  --ft-color-primary-light: #6fb1ff;
   --ft-color-primary-contrast: #ffffff;
-  --ft-color-success: #166534;
-  --ft-color-warning: #854d0e;
-  --ft-color-error: #b91c1c;
-  --ft-color-focus: #2563eb;
+  --ft-color-ink: #0e1830;
+  --ft-color-ink-2: #19284a;
+  --ft-color-ink-text: #b4bfd6;
+  --ft-color-on-ink: #ffffff;
+  --ft-color-success: #12804a;
+  --ft-color-success-bg: #ddf4e7;
+  --ft-color-warning: #9a6200;
+  --ft-color-warning-bg: #fff0d1;
+  --ft-color-error: #b42318;
+  --ft-color-error-bg: #fde8e9;
+  --ft-color-focus: #1f6feb;
 
-  --ft-font-sans: system-ui, sans-serif;
+  --ft-font-sans: Inter, system-ui, sans-serif;
 
-  --ft-radius-sm: 0.25rem;
-  --ft-radius-md: 0.5rem;
-  --ft-radius-lg: 0.75rem;
-  --ft-shadow-sm: 0 1px 2px rgb(0 0 0 / 8%);
-  --ft-shadow-md: 0 4px 12px rgb(0 0 0 / 10%);
+  --ft-radius-sm: 0.5rem;
+  --ft-radius-md: 0.75rem;
+  --ft-radius-lg: 1.125rem;
+  --ft-radius-xl: 1.375rem;
+  --ft-shadow-sm: 0 1px 2px rgb(14 24 48 / 6%);
+  --ft-shadow-md: 0 8px 24px rgb(14 24 48 / 12%);
 
   --ft-space-1: 0.25rem;
   --ft-space-2: 0.5rem;
@@ -32,36 +45,61 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --ft-color-surface: #171717;
-    --ft-color-surface-muted: #262626;
-    --ft-color-text: #f5f5f5;
-    --ft-color-text-muted: #a3a3a3;
-    --ft-color-border: #404040;
-    --ft-color-primary: #e5e5e5;
-    --ft-color-primary-contrast: #171717;
-    --ft-color-success: #86efac;
-    --ft-color-warning: #fde047;
-    --ft-color-error: #fca5a5;
-    --ft-color-focus: #93c5fd;
+    --ft-color-surface: #19284a;
+    --ft-color-surface-muted: #0e1830;
+    --ft-color-soft: #22335a;
+    --ft-color-text: #f3f5f9;
+    --ft-color-text-secondary: #d4dae6;
+    --ft-color-text-muted: #b4bfd6;
+    --ft-color-border: #2c3d63;
+    --ft-color-primary: #6fb1ff;
+    --ft-color-primary-hover: #9cc9ff;
+    --ft-color-primary-soft: #1d3766;
+    --ft-color-primary-light: #6fb1ff;
+    --ft-color-primary-contrast: #0e1830;
+    --ft-color-ink: #0a1226;
+    --ft-color-ink-2: #19284a;
+    --ft-color-ink-text: #b4bfd6;
+    --ft-color-on-ink: #ffffff;
+    --ft-color-success: #6fd9a0;
+    --ft-color-success-bg: #123d2a;
+    --ft-color-warning: #ffcf70;
+    --ft-color-warning-bg: #3d2d0a;
+    --ft-color-error: #ff9a9e;
+    --ft-color-error-bg: #4a1a1d;
+    --ft-color-focus: #6fb1ff;
   }
 }
 
 @theme inline {
   --color-surface: var(--ft-color-surface);
   --color-surface-muted: var(--ft-color-surface-muted);
+  --color-soft: var(--ft-color-soft);
   --color-text: var(--ft-color-text);
+  --color-text-secondary: var(--ft-color-text-secondary);
   --color-text-muted: var(--ft-color-text-muted);
   --color-border: var(--ft-color-border);
   --color-primary: var(--ft-color-primary);
+  --color-primary-hover: var(--ft-color-primary-hover);
+  --color-primary-soft: var(--ft-color-primary-soft);
+  --color-primary-light: var(--ft-color-primary-light);
   --color-primary-contrast: var(--ft-color-primary-contrast);
+  --color-ink: var(--ft-color-ink);
+  --color-ink-2: var(--ft-color-ink-2);
+  --color-ink-text: var(--ft-color-ink-text);
+  --color-on-ink: var(--ft-color-on-ink);
   --color-success: var(--ft-color-success);
+  --color-success-bg: var(--ft-color-success-bg);
   --color-warning: var(--ft-color-warning);
+  --color-warning-bg: var(--ft-color-warning-bg);
   --color-error: var(--ft-color-error);
+  --color-error-bg: var(--ft-color-error-bg);
   --color-focus: var(--ft-color-focus);
   --font-sans: var(--ft-font-sans);
   --radius-sm: var(--ft-radius-sm);
   --radius-md: var(--ft-radius-md);
   --radius-lg: var(--ft-radius-lg);
+  --radius-xl: var(--ft-radius-xl);
   --shadow-sm: var(--ft-shadow-sm);
   --shadow-md: var(--ft-shadow-md);
 }

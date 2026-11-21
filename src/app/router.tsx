@@ -1,7 +1,6 @@
 import { createBrowserRouter, type RouteObject } from "react-router";
-import { AppShell } from "@/components/layout/AppShell";
+import { ProtectedShell } from "@/app/ProtectedShell";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { RequireAuth } from "@/components/layout/RequireAuth";
 import { RouteErrorBoundary } from "@/components/layout/RouteErrorBoundary";
 
 export const appRoutes: RouteObject[] = [
@@ -40,11 +39,7 @@ export const appRoutes: RouteObject[] = [
     ],
   },
   {
-    element: (
-      <RequireAuth>
-        <AppShell />
-      </RequireAuth>
-    ),
+    element: <ProtectedShell />,
     errorElement: <RouteErrorBoundary />,
     children: [
       {

@@ -1,10 +1,5 @@
-import { PlaceholderPage } from "@/routes/PlaceholderPage";
+import { RegisterTrainerScreen } from "@/features/auth";
 
 export default function RegistrationPage() {
-  return (
-    <PlaceholderPage
-      description="O cadastro será implementado em uma próxima etapa."
-      title="Criar conta"
-    />
-  );
+  return <RegisterTrainerScreen />;
 }

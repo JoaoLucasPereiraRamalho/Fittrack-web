@@ -1,11 +1,11 @@
-import { createMemoryRouter, type RouteObject } from "react-router";
+import { createMemoryRouter, type InitialEntry, type RouteObject } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { render } from "@testing-library/react";
 import { AppProviders } from "@/app/providers";
 
 export function renderWithProviders(
   routes: RouteObject[],
-  initialEntries: string[] = ["/"],
+  initialEntries: InitialEntry[] = ["/"],
 ) {
   const router = createMemoryRouter(routes, { initialEntries });
 

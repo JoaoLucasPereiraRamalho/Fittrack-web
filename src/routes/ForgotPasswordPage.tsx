@@ -1,10 +1,5 @@
-import { PlaceholderPage } from "@/routes/PlaceholderPage";
+import { ForgotPasswordScreen } from "@/features/auth";
 
 export default function ForgotPasswordPage() {
-  return (
-    <PlaceholderPage
-      description="A recuperação de senha será implementada em uma próxima etapa."
-      title="Recuperar senha"
-    />
-  );
+  return <ForgotPasswordScreen />;
 }

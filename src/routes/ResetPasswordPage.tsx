@@ -1,10 +1,5 @@
-import { PlaceholderPage } from "@/routes/PlaceholderPage";
+import { ResetPasswordScreen } from "@/features/auth";
 
 export default function ResetPasswordPage() {
-  return (
-    <PlaceholderPage
-      description="A redefinição de senha será implementada em uma próxima etapa."
-      title="Redefinir senha"
-    />
-  );
+  return <ResetPasswordScreen />;
 }

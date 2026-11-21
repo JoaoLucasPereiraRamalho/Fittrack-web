@@ -75,7 +75,7 @@ describe("apiRequest", () => {
           error: {
             code: "VALIDATION_FAILED",
             message: "Dados inválidos.",
-            details: { email: ["E-mail inválido"] },
+            details: [{ field: "email", rule: "email", message: "E-mail inválido" }],
             traceId: "trace-422",
           },
         }),
@@ -95,8 +95,9 @@ describe("apiRequest", () => {
       traceId: "trace-422",
       requestId: "request-422",
     });
-    await expect(request).rejects.toMatchObject({
-      details: { email: ["E-mail inválido"] },
+    const error = await request.catch((caught: unknown) => caught);
+    expect(error instanceof ApiError && error.getFieldErrors()).toEqual({
+      email: ["E-mail inválido"],
     });
     expect(reportError).not.toHaveBeenCalled();
   });

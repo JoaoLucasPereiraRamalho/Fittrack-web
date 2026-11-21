@@ -1,10 +1,5 @@
-import { PlaceholderPage } from "@/routes/PlaceholderPage";
+import { LoginScreen } from "@/features/auth";
 
 export default function LoginPage() {
-  return (
-    <PlaceholderPage
-      description="A autenticação será implementada em uma próxima etapa."
-      title="Entrar"
-    />
-  );
+  return <LoginScreen />;
 }

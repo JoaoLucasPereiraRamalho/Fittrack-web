@@ -7,12 +7,18 @@ describe("ApiError", () => {
       422,
       {
         error: {
-          code: "VALIDATION_FAILED",
+          code: "VALIDATION_ERROR",
           message: "Verifique os campos.",
-          details: {
-            email: ["E-mail inválido"],
-            name: "Campo obrigatório",
-          },
+          details: [
+            { field: "email", rule: "invalid_format", message: "E-mail inválido" },
+            {
+              field: "password",
+              rule: "min_length",
+              message: "Mínimo de 8 caracteres",
+            },
+            { field: "password", rule: "number", message: "Inclua um número" },
+            { rule: "sem campo", message: "ignorado" },
+          ],
           traceId: "trace-123",
         },
       },
@@ -21,14 +27,14 @@ describe("ApiError", () => {
 
     expect(error).toMatchObject({
       status: 422,
-      code: "VALIDATION_FAILED",
+      code: "VALIDATION_ERROR",
       message: "Verifique os campos.",
       traceId: "trace-123",
       requestId: "request-456",
     });
     expect(error.getFieldErrors()).toEqual({
       email: ["E-mail inválido"],
-      name: ["Campo obrigatório"],
+      password: ["Mínimo de 8 caracteres", "Inclua um número"],
     });
   });
 
@@ -37,7 +43,7 @@ describe("ApiError", () => {
       error: {
         code: "FORBIDDEN",
         message: "Acesso negado.",
-        details: { role: "inválido" },
+        details: [{ field: "role", message: "inválido" }],
       },
     });
 

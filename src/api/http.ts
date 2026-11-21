@@ -1,11 +1,12 @@
 import { appEnv } from "@/app/env";
 import { ApiError } from "@/api/errors";
+import { getAccessToken, refreshAccessToken } from "@/api/session";
 import { reportError } from "@/lib/error-tracking";
 
 export interface ApiRequestOptions extends Omit<RequestInit, "body" | "credentials"> {
   body?: unknown;
-  accessToken?: string;
-  refreshSession?: () => Promise<string | null>;
+  /** Rota autenticada: manda o access token da sessão e, no 401, renova uma vez e repete. */
+  auth?: boolean;
 }
 
 export interface ApiResponse<T> {
@@ -22,13 +23,24 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<ApiResponse<T>> {
-  const {
-    accessToken,
-    refreshSession: _refreshSession,
-    body,
-    headers,
-    ...requestOptions
-  } = options;
+  const { auth, ...request } = options;
+  if (!auth) return send<T>(path, request, null);
+  try {
+    return await send<T>(path, request, getAccessToken());
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    const renewed = await refreshAccessToken();
+    if (!renewed) throw error;
+    return send<T>(path, request, renewed);
+  }
+}
+
+async function send<T>(
+  path: string,
+  options: Omit<ApiRequestOptions, "auth">,
+  accessToken: string | null,
+): Promise<ApiResponse<T>> {
+  const { body, headers, ...requestOptions } = options;
   const requestHeaders = new Headers(headers);
   requestHeaders.set("Accept", "application/json");
   requestHeaders.set("X-Client", "web");
@@ -52,6 +64,9 @@ export async function apiRequest<T>(
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const requestId = response.headers.get("X-Request-Id") ?? sentRequestId;
+  if (response.status === 204) {
+    return { data: undefined as T, requestId };
+  }
   let payload: unknown;
 
   try {
@@ -77,10 +92,6 @@ export async function apiRequest<T>(
       requestId,
       response.headers.get("Retry-After"),
     );
-    if (apiError.status === 401) {
-      // TODO(auth): refresh the in-memory access token and retry once in FT-14.
-      void _refreshSession;
-    }
     throw reported(apiError);
   }
 
