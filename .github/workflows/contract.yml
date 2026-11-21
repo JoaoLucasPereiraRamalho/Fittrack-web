@@ -1,0 +1,70 @@
+name: Contract
+
+# Regenera o cliente com o openapi.json da última release do backend e confere os tipos: se o
+# front usa um campo ou rota que mudou, o typecheck falha. Roda também todo dia, para pegar uma
+# release nova do backend mesmo sem PR aqui.
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Tag da release do backend (vazio = última)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contract-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BACKEND_REPO: JoaoLucasPereiraRamalho/Backend_FitApi
+
+jobs:
+  api-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Baixar o openapi.json da release do backend
+        id: contract
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if gh release download $VERSION --repo "$BACKEND_REPO" --pattern openapi.json --dir "$RUNNER_TEMP"; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$VERSION" ]; then
+            echo "::error::A release $VERSION do backend não tem openapi.json."
+            exit 1
+          else
+            echo "::warning::O backend ainda não publicou release com openapi.json; teste de contrato pulado."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Regenerar o cliente
+        if: steps.contract.outputs.found == 'true'
+        env:
+          OPENAPI_SOURCE: ${{ runner.temp }}/openapi.json
+        run: pnpm api:generate
+      - name: Conferir os tipos contra o contrato
+        if: steps.contract.outputs.found == 'true'
+        run: pnpm typecheck
+      - name: Avisar se o cliente versionado está desatualizado
+        if: steps.contract.outputs.found == 'true'
+        run: |
+          if ! git diff --quiet -- src/api/generated; then
+            echo "::warning::O cliente em src/api/generated difere da release do backend: rode pnpm api:generate e versione."
+            git diff --stat -- src/api/generated
+          fi
