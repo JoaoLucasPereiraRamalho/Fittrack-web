@@ -23,6 +23,8 @@ const knownGlobals = Object.fromEntries(
     "URL",
     "URLSearchParams",
     "window",
+    "XMLHttpRequest",
+    "ProgressEvent",
   ].map((name) => [name, "readonly"]),
 );
 

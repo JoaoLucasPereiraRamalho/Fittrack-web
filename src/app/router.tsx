@@ -67,6 +67,12 @@ export const appRoutes: RouteObject[] = [
         }),
       },
       {
+        path: "/biblioteca/novo",
+        lazy: async () => ({
+          Component: (await import("@/routes/NewExercisePage")).default,
+        }),
+      },
+      {
         path: "/treinos",
         lazy: async () => ({
           Component: (await import("@/routes/WorkoutsPage")).default,

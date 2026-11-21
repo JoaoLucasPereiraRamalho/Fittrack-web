@@ -415,6 +415,77 @@ export type ExercisesList200 = {
   page: ExercisesList200Page;
 };
 
+export type ExercisesCreateBody = {
+  /** @pattern ^[A-Z][A-Z0-9_]*$ */
+  equipmentKey: string;
+  /**
+     * @maxItems 20
+     * @items.minLength 1
+     * @items.maxLength 500
+     */
+  instructions?: string[];
+  mediaFileId?: string | null;
+  /** @pattern ^[A-Z][A-Z0-9_]*$ */
+  muscleGroupKey: string;
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  name: string;
+  videoUrl?: string | null;
+};
+
+export type ExercisesCreate201DataEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesCreate201DataMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesCreate201DataScope = typeof ExercisesCreate201DataScope[keyof typeof ExercisesCreate201DataScope];
+
+
+export const ExercisesCreate201DataScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesCreate201Data = {
+  /**
+     * Só em exercício base (RN10)
+     * @nullable
+     */
+  badgeKey: string | null;
+  equipment: ExercisesCreate201DataEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  inUse: boolean;
+  instructions: string[];
+  /** @nullable */
+  mediaType: string | null;
+  /** Mídia enviada, por URL assinada */
+  mediaUrl: string | null;
+  muscleGroup: ExercisesCreate201DataMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesCreate201DataScope;
+  thumbnailUrl: string | null;
+  /** Link externo (YouTube ou Vimeo) */
+  videoUrl: string | null;
+};
+
+export type ExercisesCreate201 = {
+  data: ExercisesCreate201Data;
+};
+
 export type ExercisesDetail200DataAlternativesItemEquipment = {
   /** Chave estável, usada nos filtros (ex.: CHEST) */
   key: string;
@@ -498,6 +569,159 @@ export type ExercisesDetail200Data = {
 
 export type ExercisesDetail200 = {
   data: ExercisesDetail200Data;
+};
+
+export type ExercisesUpdateBody = {
+  /** @pattern ^[A-Z][A-Z0-9_]*$ */
+  equipmentKey?: string;
+  /**
+     * @maxItems 20
+     * @items.minLength 1
+     * @items.maxLength 500
+     */
+  instructions?: string[];
+  mediaFileId?: string | null;
+  /** @pattern ^[A-Z][A-Z0-9_]*$ */
+  muscleGroupKey?: string;
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  name?: string;
+  videoUrl?: string | null;
+};
+
+export type ExercisesUpdate200DataEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesUpdate200DataMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesUpdate200DataScope = typeof ExercisesUpdate200DataScope[keyof typeof ExercisesUpdate200DataScope];
+
+
+export const ExercisesUpdate200DataScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesUpdate200Data = {
+  /**
+     * Só em exercício base (RN10)
+     * @nullable
+     */
+  badgeKey: string | null;
+  equipment: ExercisesUpdate200DataEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  inUse: boolean;
+  instructions: string[];
+  /** @nullable */
+  mediaType: string | null;
+  /** Mídia enviada, por URL assinada */
+  mediaUrl: string | null;
+  muscleGroup: ExercisesUpdate200DataMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesUpdate200DataScope;
+  thumbnailUrl: string | null;
+  /** Link externo (YouTube ou Vimeo) */
+  videoUrl: string | null;
+};
+
+export type ExercisesUpdate200 = {
+  data: ExercisesUpdate200Data;
+};
+
+export type ExercisesListAlternatives200DataItemEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesListAlternatives200DataItemMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesListAlternatives200DataItemScope = typeof ExercisesListAlternatives200DataItemScope[keyof typeof ExercisesListAlternatives200DataItemScope];
+
+
+export const ExercisesListAlternatives200DataItemScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesListAlternatives200DataItem = {
+  equipment: ExercisesListAlternatives200DataItemEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: ExercisesListAlternatives200DataItemMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesListAlternatives200DataItemScope;
+};
+
+export type ExercisesListAlternatives200 = {
+  data: ExercisesListAlternatives200DataItem[];
+};
+
+export type ExercisesReplaceAlternativesBody = {
+  /**
+     * @maxItems 10
+     * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+     */
+  exerciseIds: string[];
+};
+
+export type ExercisesReplaceAlternatives200DataItemEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesReplaceAlternatives200DataItemMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesReplaceAlternatives200DataItemScope = typeof ExercisesReplaceAlternatives200DataItemScope[keyof typeof ExercisesReplaceAlternatives200DataItemScope];
+
+
+export const ExercisesReplaceAlternatives200DataItemScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesReplaceAlternatives200DataItem = {
+  equipment: ExercisesReplaceAlternatives200DataItemEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: ExercisesReplaceAlternatives200DataItemMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesReplaceAlternatives200DataItemScope;
+};
+
+export type ExercisesReplaceAlternatives200 = {
+  data: ExercisesReplaceAlternatives200DataItem[];
 };
 
 export type FilesRequestUploadBodyPurpose = typeof FilesRequestUploadBodyPurpose[keyof typeof FilesRequestUploadBodyPurpose];
@@ -1188,6 +1412,54 @@ export const exercisesList = async (params?: ExercisesListParams, options?: Para
 
 
 
+export const getExercisesCreateUrl = () => {
+
+
+
+
+  return `/exercises`
+}
+
+/**
+ * @summary Cria exercício personalizado (nunca com badgeKey)
+ */
+export const exercisesCreate = async (exercisesCreateBody: ExercisesCreateBody, options?: Parameters<typeof apiFetch>[1]): Promise<ExercisesCreate201> => {
+
+  return apiFetch<ExercisesCreate201>(getExercisesCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(exercisesCreateBody)
+  }
+);}
+
+
+
+export const getExercisesArchiveUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/exercises/${exerciseId}`
+}
+
+/**
+ * @summary Arquiva exercício personalizado (exclusão lógica)
+ */
+export const exercisesArchive = async (exerciseId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getExercisesArchiveUrl(exerciseId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
 export const getExercisesDetailUrl = (exerciseId: string,) => {
 
 
@@ -1207,6 +1479,81 @@ export const exercisesDetail = async (exerciseId: string, options?: Parameters<t
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export const getExercisesUpdateUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/exercises/${exerciseId}`
+}
+
+/**
+ * @summary Edita exercício personalizado (base é somente leitura)
+ */
+export const exercisesUpdate = async (exerciseId: string,
+    exercisesUpdateBody: ExercisesUpdateBody, options?: Parameters<typeof apiFetch>[1]): Promise<ExercisesUpdate200> => {
+
+  return apiFetch<ExercisesUpdate200>(getExercisesUpdateUrl(exerciseId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(exercisesUpdateBody)
+  }
+);}
+
+
+
+export const getExercisesListAlternativesUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/exercises/${exerciseId}/alternatives`
+}
+
+/**
+ * @summary Alternativas pré-aprovadas do exercício
+ */
+export const exercisesListAlternatives = async (exerciseId: string, options?: Parameters<typeof apiFetch>[1]): Promise<ExercisesListAlternatives200> => {
+
+  return apiFetch<ExercisesListAlternatives200>(getExercisesListAlternativesUrl(exerciseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getExercisesReplaceAlternativesUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/exercises/${exerciseId}/alternatives`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Define as alternativas aprovadas pelo treinador (lista ordenada)
+ */
+export const exercisesReplaceAlternatives = async (exerciseId: string,
+    exercisesReplaceAlternativesBody: ExercisesReplaceAlternativesBody, options?: Parameters<typeof apiFetch>[1]): Promise<ExercisesReplaceAlternatives200> => {
+
+  return apiFetch<ExercisesReplaceAlternatives200>(getExercisesReplaceAlternativesUrl(exerciseId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(exercisesReplaceAlternativesBody)
   }
 );}
 

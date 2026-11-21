@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { ErrorState } from "@/components/layout/ErrorState";
@@ -49,6 +49,15 @@ export function LibraryScreen() {
   return (
     <>
       <PageHeader
+        actions={
+          <Link
+            className="inline-flex min-h-12 items-center gap-2 rounded-md bg-primary px-5 font-semibold text-primary-contrast hover:bg-primary-hover"
+            to="/biblioteca/novo"
+          >
+            <Icon name="plus" />
+            Novo exercício
+          </Link>
+        }
         description="Exercícios base e os seus personalizados."
         title="Biblioteca de exercícios"
       />

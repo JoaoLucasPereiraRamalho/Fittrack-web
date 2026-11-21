@@ -1,9 +1,17 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   catalogEquipment,
   catalogMuscleGroups,
+  exercisesCreate,
   exercisesDetail,
   exercisesList,
+  exercisesReplaceAlternatives,
+  type ExercisesCreateBody,
   type ExercisesDetail200,
   type ExercisesList200,
 } from "@/api/generated/fittrack";
@@ -46,9 +54,13 @@ export function useEquipment() {
 }
 
 /** GET /exercises por nome, com busca e filtros, por cursor. */
-export function useExercises(filters: ExerciseFilters) {
+export function useExercises(
+  filters: ExerciseFilters,
+  options: { enabled?: boolean } = {},
+) {
   return useInfiniteQuery({
     queryKey: libraryKeys.list(filters),
+    enabled: options.enabled ?? true,
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
       exercisesList({
@@ -67,5 +79,31 @@ export function useExercise(id: string | null) {
     queryKey: libraryKeys.detail(id ?? ""),
     queryFn: async () => (await exercisesDetail(id ?? "")).data,
     enabled: id !== null,
+  });
+}
+
+/**
+ * Cria o exercício e, se houver, grava as alternativas. A mídia já vem enviada e confirmada
+ * (`mediaFileId`). Idempotency-Key por intenção: repetir o envio não cria dois exercícios.
+ */
+export function useCreateExercise() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      exercise: ExercisesCreateBody;
+      alternativeIds: string[];
+      idempotencyKey: string;
+    }) => {
+      const { data } = await exercisesCreate(input.exercise, {
+        headers: { "Idempotency-Key": input.idempotencyKey },
+      });
+      if (input.alternativeIds.length > 0) {
+        await exercisesReplaceAlternatives(data.id, {
+          exerciseIds: input.alternativeIds,
+        });
+      }
+      return data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: libraryKeys.all }),
   });
 }
