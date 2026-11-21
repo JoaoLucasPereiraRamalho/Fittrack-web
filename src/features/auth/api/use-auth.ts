@@ -1,13 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/api/http";
+import {
+  authForgotPassword,
+  authLogin,
+  authLogout,
+  authRegisterTrainer,
+  authResetPassword,
+} from "@/api/generated/fittrack";
 import { endSession, startSession } from "@/api/session";
-
-// TODO(contrato): trocar pelos tipos do cliente gerado do OpenAPI (FT-68).
-interface LoginData {
-  accessToken: string;
-  expiresIn: number;
-  user: { id: string; name: string; email: string; role: "TRAINER" | "STUDENT" };
-}
 
 export class StudentOnWebError extends Error {
   constructor() {
@@ -20,11 +19,10 @@ export class StudentOnWebError extends Error {
 export function useLogin() {
   return useMutation({
     mutationFn: async (input: { email: string; password: string }) => {
-      const { data } = await apiRequest<LoginData>("/auth/login", { body: input });
+      const { data } = await authLogin(input);
       if (data.user.role !== "TRAINER") {
         // Aluno entra pelo app; a sessão aberta é encerrada na hora.
-        await apiRequest("/auth/logout", {
-          method: "POST",
+        await authLogout({
           headers: { Authorization: `Bearer ${data.accessToken}` },
         }).catch(() => undefined);
         throw new StudentOnWebError();
@@ -43,29 +41,26 @@ export function useRegisterTrainer() {
       email: string;
       password: string;
     }) =>
-      apiRequest("/auth/register/trainer", {
-        body: {
-          ...input,
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          loadUnit: "KG",
-          specialties: [],
-          acceptedTerms: true,
-        },
+      authRegisterTrainer({
+        ...input,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        loadUnit: "KG",
+        specialties: [],
+        acceptedTerms: true,
       }),
   });
 }
 
 export function useForgotPassword() {
   return useMutation({
-    mutationFn: (email: string) =>
-      apiRequest("/auth/forgot-password", { body: { email } }),
+    mutationFn: (email: string) => authForgotPassword({ email }),
   });
 }
 
 export function useResetPassword() {
   return useMutation({
     mutationFn: (input: { token: string; password: string }) =>
-      apiRequest("/auth/reset-password", { body: input }),
+      authResetPassword(input),
   });
 }
 
@@ -74,7 +69,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: async () => {
       try {
-        await apiRequest("/auth/logout", { method: "POST", auth: true });
+        await authLogout();
       } finally {
         endSession();
       }

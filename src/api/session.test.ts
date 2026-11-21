@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/api/errors";
-import { apiRequest } from "@/api/http";
+import { invitesList, authLogin } from "@/api/generated/fittrack";
 import {
   endSession,
   getAccessToken,
@@ -83,7 +83,7 @@ describe("sessão", () => {
   });
 });
 
-describe("apiRequest autenticado", () => {
+describe("chamada autenticada", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
     endSession();
@@ -93,7 +93,7 @@ describe("apiRequest autenticado", () => {
     vi.unstubAllGlobals();
   });
 
-  it("manda o token da sessão; no 401 renova uma vez e repete", async () => {
+  it("manda o token da sessão; com o token vencido renova uma vez e repete", async () => {
     startSession(fakeAccessToken({ exp: 1 }));
     const renewed = fakeAccessToken({ exp: 4_102_444_900 });
     vi.mocked(fetch)
@@ -106,11 +106,14 @@ describe("apiRequest autenticado", () => {
       .mockResolvedValueOnce(
         jsonResponse({ data: { accessToken: renewed, expiresIn: 900 } }),
       )
-      .mockResolvedValueOnce(jsonResponse({ data: [] }));
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: [],
+          page: { limit: 20, nextCursor: null, hasMore: false },
+        }),
+      );
 
-    await expect(apiRequest("/invites", { auth: true })).resolves.toMatchObject({
-      data: [],
-    });
+    await expect(invitesList()).resolves.toMatchObject({ data: [] });
 
     const authHeaders = vi
       .mocked(fetch)
@@ -138,16 +141,14 @@ describe("apiRequest autenticado", () => {
         ),
       );
 
-    const error = await apiRequest("/invites", { auth: true }).catch(
-      (caught: unknown) => caught,
-    );
+    const error = await invitesList().catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ApiError);
     expect(getSessionState().status).toBe("anonymous");
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it("rota pública não manda token nem tenta renovar", async () => {
+  it("credencial inválida no login não tenta renovar", async () => {
     startSession(fakeAccessToken());
     vi.mocked(fetch).mockResolvedValue(
       jsonResponse(
@@ -156,11 +157,8 @@ describe("apiRequest autenticado", () => {
       ),
     );
 
-    await apiRequest("/auth/login", { body: {} }).catch(() => undefined);
+    await authLogin({ email: "ana@exemplo.com", password: "x" }).catch(() => undefined);
 
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(
-      (vi.mocked(fetch).mock.calls[0]?.[1]?.headers as Headers).get("Authorization"),
-    ).toBeNull();
   });
 });

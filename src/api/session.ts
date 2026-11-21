@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { appEnv } from "@/app/env";
+import type { AuthRefresh200 } from "@/api/generated/fittrack";
 import { readAccessTokenClaims } from "@/lib/jwt";
 
 export type SessionStatus = "unknown" | "anonymous" | "authenticated";
@@ -108,8 +109,9 @@ async function requestRefresh(): Promise<string | null> {
   }
 }
 
-// TODO(contrato): trocar pelo tipo gerado do OpenAPI (FT-68).
-function readToken(payload: unknown): string | null {
+// Conferido em tempo de execução porque o refresh não passa pelo cliente gerado: ele é chamado
+// de dentro da própria instância HTTP quando um 401 pede renovação.
+function readToken(payload: unknown): AuthRefresh200["data"]["accessToken"] | null {
   if (typeof payload !== "object" || payload === null || !("data" in payload))
     return null;
   const data = payload.data;

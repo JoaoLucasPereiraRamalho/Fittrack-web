@@ -70,18 +70,18 @@ O bypass é apenas uma conveniência de desenvolvimento: quando desativado, as r
 
 ## Scripts
 
-| Comando                | Descrição                                                             |
-| ---------------------- | --------------------------------------------------------------------- |
-| `pnpm dev`             | Inicia o servidor de desenvolvimento.                                 |
-| `pnpm build`           | Executa a verificação de tipos e gera a versão de produção.           |
-| `pnpm preview`         | Serve localmente a versão de produção.                                |
-| `pnpm lint`            | Executa ESLint, incluindo regras de React Hooks e acessibilidade JSX. |
-| `pnpm typecheck`       | Verifica os tipos TypeScript.                                         |
-| `pnpm test`            | Executa os testes unitários e de fumaça.                              |
-| `pnpm test --coverage` | Executa testes e gera o relatório de cobertura.                       |
-| `pnpm check`           | Executa lint, typecheck, testes e build em sequência.                 |
-| `pnpm format`          | Formata os arquivos com Prettier.                                     |
-| `pnpm api:generate`    | Informa que a geração do cliente depende do contrato OpenAPI (FT-68). |
+| Comando                | Descrição                                                                 |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `pnpm dev`             | Inicia o servidor de desenvolvimento.                                     |
+| `pnpm build`           | Executa a verificação de tipos e gera a versão de produção.               |
+| `pnpm preview`         | Serve localmente a versão de produção.                                    |
+| `pnpm lint`            | Executa ESLint, incluindo regras de React Hooks e acessibilidade JSX.     |
+| `pnpm typecheck`       | Verifica os tipos TypeScript.                                             |
+| `pnpm test`            | Executa os testes unitários e de fumaça.                                  |
+| `pnpm test --coverage` | Executa testes e gera o relatório de cobertura.                           |
+| `pnpm check`           | Executa lint, typecheck, testes e build em sequência.                     |
+| `pnpm format`          | Formata os arquivos com Prettier.                                         |
+| `pnpm api:generate`    | Gera o cliente tipado em `src/api/generated/` a partir do `openapi.json`. |
 
 ## Estrutura e dependências entre pastas
 
@@ -101,4 +101,14 @@ Os tokens em `src/styles/tokens.css` usam valores neutros provisórios marcados 
 
 ## API e contrato
 
-O cliente HTTP usa o prefixo configurado em `VITE_API_URL`, inclui cookies nas requisições e prepara os cabeçalhos comuns. Os tipos de resposta de negócio serão fornecidos pelo cliente gerado do OpenAPI; ainda não há chamadas a endpoints de negócio.
+As chamadas à API usam o cliente gerado com [orval](https://orval.dev) a partir do `openapi.json` publicado nas releases do backend: uma função tipada por rota em `src/api/generated/fittrack.ts` (não editar à mão). Todas passam pela instância única `apiFetch` (`src/api/http.ts`), que usa o prefixo de `VITE_API_URL`, inclui cookies, manda `X-Client`, `X-Request-Id` e o access token, renova a sessão quando a API responde `TOKEN_EXPIRED` e converte o envelope de erro em `ApiError`.
+
+Só os corpos de sucesso são tipados; o envelope de erro é o mesmo em todas as rotas e é lido pelo `code`. As rotas do contrato vêm com `/v1`, que o gerador remove porque a versão já está em `VITE_API_URL`.
+
+```bash
+pnpm api:generate                                      # última release do backend
+OPENAPI_VERSION=v0.2.0 pnpm api:generate               # release específica
+OPENAPI_SOURCE=../fittrack-api/openapi.json pnpm api:generate  # arquivo local ou outra URL
+```
+
+O cliente gerado é versionado. Depois de gerar, rode `pnpm typecheck`: se o front usa um campo ou rota que mudou no contrato, o erro aparece aqui.

@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/api/errors";
-import { apiRequest } from "@/api/http";
+import { apiFetch } from "@/api/http";
+import { configGet, invitesCreate } from "@/api/generated/fittrack";
 import { reportError } from "@/lib/error-tracking";
 
 vi.mock("@/lib/error-tracking", () => ({ reportError: vi.fn() }));
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-describe("apiRequest", () => {
+describe("instância HTTP do cliente gerado", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
   });
@@ -16,23 +17,23 @@ describe("apiRequest", () => {
     vi.unstubAllGlobals();
   });
 
-  it("desembrulha o envelope de sucesso e envia os cabeçalhos base", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ data: { ready: true } }), {
-        headers: { "X-Request-Id": "request-123" },
-      }),
-    );
+  it("chama /config com tipos e envia os cabeçalhos base", async () => {
+    const config = {
+      weeklyGoalDays: 3,
+      validDayMinCompletedSetsPercent: 60,
+      validDayMinDurationMinutes: 20,
+      sessionEditWindowHours: 48,
+      inviteExpiresInDays: 7,
+      minAppVersion: "0.1.0",
+    };
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ data: config })));
 
-    const result = await apiRequest<{ ready: boolean }>("/students");
+    const { data } = await configGet();
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
     const headers = init?.headers as Headers;
 
-    expect(result).toEqual({
-      data: { ready: true },
-      page: null,
-      requestId: "request-123",
-    });
-    expect(url).toBe("http://localhost:3000/v1/students");
+    expect(data.inviteExpiresInDays).toBe(7);
+    expect(url).toBe("http://localhost:3000/v1/config");
     expect(init?.credentials).toBe("include");
     expect(headers.get("Accept")).toBe("application/json");
     expect(headers.get("X-Client")).toBe("web");
@@ -40,12 +41,36 @@ describe("apiRequest", () => {
   });
 
   it("usa o X-Request-Id enviado quando a resposta não expõe o cabeçalho", async () => {
-    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ data: {} })));
+    vi.mocked(fetch).mockResolvedValue(
+      new Response(JSON.stringify({ error: { code: "RATE_LIMITED" } }), {
+        status: 429,
+      }),
+    );
 
-    const result = await apiRequest("/students");
+    const error = await apiFetch("/students").catch((caught: unknown) => caught);
     const headers = vi.mocked(fetch).mock.calls[0]?.[1]?.headers as Headers;
 
-    expect(result.requestId).toBe(headers.get("X-Request-Id"));
+    expect(error instanceof ApiError && error.requestId).toBe(
+      headers.get("X-Request-Id"),
+    );
+  });
+
+  it("manda o corpo e os cabeçalhos extras do cliente gerado", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new Response(JSON.stringify({ data: { id: "i1" } }), { status: 201 }),
+    );
+
+    await invitesCreate(
+      { email: "ana@exemplo.com" },
+      { headers: { "Idempotency-Key": "k1" } },
+    );
+    const init = vi.mocked(fetch).mock.calls[0]?.[1];
+    const headers = init?.headers as Headers;
+
+    expect(init?.method).toBe("POST");
+    expect(init?.body).toBe(JSON.stringify({ email: "ana@exemplo.com" }));
+    expect(headers.get("Content-Type")).toBe("application/json");
+    expect(headers.get("Idempotency-Key")).toBe("k1");
   });
 
   it("reporta 5xx ao serviço de erros com o requestId", async () => {
@@ -62,7 +87,7 @@ describe("apiRequest", () => {
       ),
     );
 
-    const error = await apiRequest("/students").catch((caught: unknown) => caught);
+    const error = await apiFetch("/students").catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ApiError);
     expect(reportError).toHaveBeenCalledWith(error, {
@@ -87,9 +112,9 @@ describe("apiRequest", () => {
       ),
     );
 
-    const request = apiRequest("/students", {
+    const request = apiFetch("/students", {
       method: "POST",
-      body: { email: "invalido" },
+      body: JSON.stringify({ email: "invalido" }),
     });
 
     await expect(request).rejects.toBeInstanceOf(ApiError);
@@ -116,7 +141,7 @@ describe("apiRequest", () => {
       ),
     );
 
-    await expect(apiRequest("/students")).rejects.toMatchObject({
+    await expect(apiFetch("/students")).rejects.toMatchObject({
       status: 429,
       code: "RATE_LIMITED",
       retryAfter: "30",
@@ -126,7 +151,7 @@ describe("apiRequest", () => {
   it("rejeita respostas de sucesso sem o envelope esperado", async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ result: "ok" })));
 
-    await expect(apiRequest("/students")).rejects.toMatchObject({
+    await expect(apiFetch("/students")).rejects.toMatchObject({
       code: "INVALID_API_RESPONSE",
     });
     expect(reportError).toHaveBeenCalledWith(

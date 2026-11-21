@@ -3,112 +3,77 @@ import { ApiError } from "@/api/errors";
 import { getAccessToken, refreshAccessToken } from "@/api/session";
 import { reportError } from "@/lib/error-tracking";
 
-export interface ApiRequestOptions extends Omit<RequestInit, "body" | "credentials"> {
-  body?: unknown;
-  /** Rota autenticada: manda o access token da sessão e, no 401, renova uma vez e repete. */
-  auth?: boolean;
-}
+// 401 que pede renovação (API.md, seção 10). INVALID_CREDENTIALS é do login e não renova.
+const SESSION_ERRORS = new Set(["TOKEN_EXPIRED", "UNAUTHENTICATED"]);
 
-// TODO(contrato): trocar pelo tipo de página do cliente gerado a partir do OpenAPI.
-export interface ApiPage {
-  limit: number;
-  nextCursor: string | null;
-  hasMore: boolean;
-}
-
-export interface ApiResponse<T> {
-  data: T;
-  /** Só nas listas paginadas por cursor (`{ data, page }`). */
-  page: ApiPage | null;
-  requestId: string | null;
-}
-
-// TODO(contrato): substituir pelo tipo do cliente gerado a partir do OpenAPI.
-interface ApiEnvelope<T> {
-  data: T;
-}
-
-export async function apiRequest<T>(
-  path: string,
-  options: ApiRequestOptions = {},
-): Promise<ApiResponse<T>> {
-  const { auth, ...request } = options;
-  if (!auth) return send<T>(path, request, null);
+/**
+ * Instância HTTP única, usada por todas as funções de `src/api/generated/` (mutator do orval).
+ * Manda os cabeçalhos do cliente e o access token da sessão; se a API disser que o token venceu,
+ * renova uma vez e repete. Devolve o corpo como está no contrato (`{ data }` ou
+ * `{ data, page }`) e transforma o envelope de erro em `ApiError`.
+ */
+export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
+  const ownToken = new Headers(init.headers).has("Authorization");
+  const token = ownToken ? null : getAccessToken();
   try {
-    return await send<T>(path, request, getAccessToken());
+    return await send<T>(url, init, token);
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    if (!token || !(error instanceof ApiError) || !SESSION_ERRORS.has(error.code))
+      throw error;
     const renewed = await refreshAccessToken();
     if (!renewed) throw error;
-    return send<T>(path, request, renewed);
+    return send<T>(url, init, renewed);
   }
 }
 
 async function send<T>(
-  path: string,
-  options: Omit<ApiRequestOptions, "auth">,
+  url: string,
+  init: RequestInit,
   accessToken: string | null,
-): Promise<ApiResponse<T>> {
-  const { body, headers, ...requestOptions } = options;
-  const requestHeaders = new Headers(headers);
-  requestHeaders.set("Accept", "application/json");
-  requestHeaders.set("X-Client", "web");
+): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  headers.set("X-Client", "web");
   // Gerado aqui para o mesmo id aparecer no Sentry da web e no da API, mesmo se a resposta
   // não expuser o cabeçalho (CORS).
   const sentRequestId = crypto.randomUUID();
-  requestHeaders.set("X-Request-Id", sentRequestId);
+  headers.set("X-Request-Id", sentRequestId);
+  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
 
-  if (body !== undefined) {
-    requestHeaders.set("Content-Type", "application/json");
-  }
-  if (accessToken) {
-    requestHeaders.set("Authorization", `Bearer ${accessToken}`);
-  }
-
-  const response = await fetch(`${appEnv.apiUrl}/${path.replace(/^\/+/, "")}`, {
-    ...requestOptions,
-    method: requestOptions.method ?? (body === undefined ? "GET" : "POST"),
-    headers: requestHeaders,
+  const response = await fetch(`${appEnv.apiUrl}/${url.replace(/^\/+/, "")}`, {
+    ...init,
+    headers,
     credentials: "include",
-    body: body === undefined ? undefined : JSON.stringify(body),
   });
   const requestId = response.headers.get("X-Request-Id") ?? sentRequestId;
-  if (response.status === 204) {
-    return { data: undefined as T, page: null, requestId };
-  }
-  let payload: unknown;
+  const retryAfter = response.headers.get("Retry-After");
 
+  if (response.status === 204) {
+    // Rotas 204 são tipadas como Promise<void> no cliente gerado.
+    return undefined as T;
+  }
+
+  let payload: unknown;
   try {
     payload = await response.json();
   } catch {
-    if (!response.ok) {
-      throw reported(
-        ApiError.fromResponse(
-          response.status,
-          null,
-          requestId,
-          response.headers.get("Retry-After"),
-        ),
-      );
-    }
-    throw reported(ApiError.invalidResponse(response.status, requestId));
+    throw reported(
+      response.ok
+        ? ApiError.invalidResponse(response.status, requestId)
+        : ApiError.fromResponse(response.status, null, requestId, retryAfter),
+    );
   }
 
   if (!response.ok) {
-    const apiError = ApiError.fromResponse(
-      response.status,
-      payload,
-      requestId,
-      response.headers.get("Retry-After"),
+    throw reported(
+      ApiError.fromResponse(response.status, payload, requestId, retryAfter),
     );
-    throw reported(apiError);
   }
-
-  if (!isApiEnvelope<T>(payload)) {
+  if (typeof payload !== "object" || payload === null || !("data" in payload)) {
     throw reported(ApiError.invalidResponse(response.status, requestId));
   }
-
-  return { data: payload.data, page: readPage(payload), requestId };
+  // O formato de cada rota vem do contrato; o teste de contrato do CI garante que bate.
+  return payload as T;
 }
 
 /**
@@ -124,23 +89,4 @@ function reported(error: ApiError): ApiError {
     });
   }
   return error;
-}
-
-function readPage(payload: object): ApiPage | null {
-  if (!("page" in payload)) return null;
-  const page = payload.page;
-  return typeof page === "object" &&
-    page !== null &&
-    "hasMore" in page &&
-    typeof page.hasMore === "boolean" &&
-    "limit" in page &&
-    typeof page.limit === "number" &&
-    "nextCursor" in page &&
-    (typeof page.nextCursor === "string" || page.nextCursor === null)
-    ? { limit: page.limit, nextCursor: page.nextCursor, hasMore: page.hasMore }
-    : null;
-}
-
-function isApiEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
-  return typeof value === "object" && value !== null && "data" in value;
 }

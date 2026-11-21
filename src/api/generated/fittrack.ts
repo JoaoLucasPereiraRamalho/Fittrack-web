@@ -1,0 +1,1036 @@
+/**
+ * Cliente da FitTrack Pro API 0.1.0, a partir do openapi.json.
+ * Não editar: rode pnpm api:generate.
+ */
+import { apiFetch } from '../http';
+export type AuthForgotPasswordBody = {
+  /**
+     * @maxLength 254
+     * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+     */
+  email: string;
+};
+
+export type AuthLoginBody = {
+  /**
+     * @minLength 1
+     * @maxLength 254
+     */
+  email: string;
+  /**
+     * @minLength 1
+     * @maxLength 1024
+     */
+  password: string;
+};
+
+export type AuthLogin200DataUserLoadUnit = typeof AuthLogin200DataUserLoadUnit[keyof typeof AuthLogin200DataUserLoadUnit];
+
+
+export const AuthLogin200DataUserLoadUnit = {
+  KG: 'KG',
+  LBS: 'LBS',
+} as const;
+
+export type AuthLogin200DataUserRole = typeof AuthLogin200DataUserRole[keyof typeof AuthLogin200DataUserRole];
+
+
+export const AuthLogin200DataUserRole = {
+  TRAINER: 'TRAINER',
+  STUDENT: 'STUDENT',
+} as const;
+
+export type AuthLogin200DataUser = {
+  /** @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
+  email: string;
+  emailVerified: boolean;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  loadUnit: AuthLogin200DataUserLoadUnit;
+  name: string;
+  role: AuthLogin200DataUserRole;
+  timezone: string;
+};
+
+export type AuthLogin200Data = {
+  /** JWT EdDSA; vai em Authorization: Bearer */
+  accessToken: string;
+  /**
+     * Validade do access token em segundos
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  expiresIn: number;
+  /** Só no mobile; na web vai no cookie ft_refresh (HttpOnly) */
+  refreshToken?: string;
+  user: AuthLogin200DataUser;
+};
+
+export type AuthLogin200 = {
+  data: AuthLogin200Data;
+};
+
+export type AuthRefreshBody = {
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  refreshToken?: string;
+};
+
+export type AuthRefresh200Data = {
+  /** JWT EdDSA; vai em Authorization: Bearer */
+  accessToken: string;
+  /**
+     * Validade do access token em segundos
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  expiresIn: number;
+  /** Só no mobile; na web vai no cookie ft_refresh (HttpOnly) */
+  refreshToken?: string;
+};
+
+export type AuthRefresh200 = {
+  data: AuthRefresh200Data;
+};
+
+export type StudentRegistrationRegisterBodyLoadUnit = typeof StudentRegistrationRegisterBodyLoadUnit[keyof typeof StudentRegistrationRegisterBodyLoadUnit];
+
+
+export const StudentRegistrationRegisterBodyLoadUnit = {
+  KG: 'KG',
+  LBS: 'LBS',
+} as const;
+
+export type StudentRegistrationRegisterBody = {
+  acceptedTerms: true;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  birthDate?: string;
+  /**
+     * @maxLength 254
+     * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+     */
+  email: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  inviteToken?: string;
+  loadUnit?: StudentRegistrationRegisterBodyLoadUnit;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 1024
+     */
+  password: string;
+  timezone: string;
+};
+
+export type StudentRegistrationRegister201DataLinkTrainer = {
+  cref: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  specialties: string[];
+};
+
+/**
+ * null para aluno autônomo
+ */
+export type StudentRegistrationRegister201DataLink = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  startedAt: string;
+  status: 'ACTIVE';
+  trainer: StudentRegistrationRegister201DataLinkTrainer;
+} | null;
+
+export type StudentRegistrationRegister201Data = {
+  /** @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
+  email: string;
+  emailVerificationSent: boolean;
+  emailVerified: boolean;
+  /** null para aluno autônomo */
+  link: StudentRegistrationRegister201DataLink;
+  name: string;
+  role: 'STUDENT';
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  userId: string;
+};
+
+export type StudentRegistrationRegister201 = {
+  data: StudentRegistrationRegister201Data;
+};
+
+export type AuthRegisterTrainerBodyLoadUnit = typeof AuthRegisterTrainerBodyLoadUnit[keyof typeof AuthRegisterTrainerBodyLoadUnit];
+
+
+export const AuthRegisterTrainerBodyLoadUnit = {
+  KG: 'KG',
+  LBS: 'LBS',
+} as const;
+
+export type AuthRegisterTrainerBody = {
+  acceptedTerms: true;
+  /** @pattern ^\d{1,6}-[GP]\/[A-Z]{2}$ */
+  cref: string;
+  /**
+     * @maxLength 254
+     * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+     */
+  email: string;
+  loadUnit?: AuthRegisterTrainerBodyLoadUnit;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+  password: string;
+  /**
+     * @maxItems 10
+     * @items.minLength 1
+     * @items.maxLength 60
+     */
+  specialties?: string[];
+  timezone: string;
+};
+
+export type AuthRegisterTrainer201DataTrainerProfile = {
+  cref: string;
+  specialties: string[];
+};
+
+export type AuthRegisterTrainer201Data = {
+  /** @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
+  email: string;
+  emailVerificationSent: boolean;
+  emailVerified: boolean;
+  name: string;
+  role: 'TRAINER';
+  trainerProfile: AuthRegisterTrainer201DataTrainerProfile;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  userId: string;
+};
+
+export type AuthRegisterTrainer201 = {
+  data: AuthRegisterTrainer201Data;
+};
+
+export type AuthResendVerificationBody = {
+  /**
+     * @maxLength 254
+     * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+     */
+  email: string;
+};
+
+export type AuthResetPasswordBody = {
+  password: string;
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  token: string;
+};
+
+export type AuthListSessions200DataItemClient = typeof AuthListSessions200DataItemClient[keyof typeof AuthListSessions200DataItemClient];
+
+
+export const AuthListSessions200DataItemClient = {
+  WEB: 'WEB',
+  MOBILE: 'MOBILE',
+} as const;
+
+export type AuthListSessions200DataItem = {
+  client: AuthListSessions200DataItemClient;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** Sessão do token que fez a consulta */
+  current: boolean;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  lastUsedAt: string;
+  /** @nullable */
+  userAgent: string | null;
+};
+
+export type AuthListSessions200 = {
+  data: AuthListSessions200DataItem[];
+};
+
+export type AuthVerifyEmailBody = {
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  token: string;
+};
+
+export type ConfigGet200Data = {
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  inviteExpiresInDays: number;
+  /** @pattern ^\d+\.\d+\.\d+$ */
+  minAppVersion: string;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  sessionEditWindowHours: number;
+  /**
+     * @maximum 100
+     * @exclusiveMinimum 0
+     */
+  validDayMinCompletedSetsPercent: number;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  validDayMinDurationMinutes: number;
+  /**
+     * @maximum 7
+     * @exclusiveMinimum 0
+     */
+  weeklyGoalDays: number;
+};
+
+export type ConfigGet200 = {
+  data: ConfigGet200Data;
+};
+
+export type HealthCheck200DataChecksDatabase = typeof HealthCheck200DataChecksDatabase[keyof typeof HealthCheck200DataChecksDatabase];
+
+
+export const HealthCheck200DataChecksDatabase = {
+  ok: 'ok',
+  down: 'down',
+} as const;
+
+export type HealthCheck200DataChecks = {
+  database: HealthCheck200DataChecksDatabase;
+};
+
+export type HealthCheck200DataStatus = typeof HealthCheck200DataStatus[keyof typeof HealthCheck200DataStatus];
+
+
+export const HealthCheck200DataStatus = {
+  ok: 'ok',
+  down: 'down',
+} as const;
+
+export type HealthCheck200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  checkedAt: string;
+  checks: HealthCheck200DataChecks;
+  status: HealthCheck200DataStatus;
+};
+
+export type HealthCheck200 = {
+  data: HealthCheck200Data;
+};
+
+export type InvitesListParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+  status?: InvitesListStatus;
+};
+
+export type InvitesListStatus = typeof InvitesListStatus[keyof typeof InvitesListStatus];
+
+
+export const InvitesListStatus = {
+  PENDING: 'PENDING',
+  USED: 'USED',
+  EXPIRED: 'EXPIRED',
+  REVOKED: 'REVOKED',
+} as const;
+
+export type InvitesList200DataItemStatus = typeof InvitesList200DataItemStatus[keyof typeof InvitesList200DataItemStatus];
+
+
+export const InvitesList200DataItemStatus = {
+  PENDING: 'PENDING',
+  USED: 'USED',
+  EXPIRED: 'EXPIRED',
+  REVOKED: 'REVOKED',
+} as const;
+
+export type InvitesList200DataItem = {
+  /** Código curto digitado no app, ex.: JS-7K2QX9 */
+  code: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  expiresAt: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  invitedEmail: string | null;
+  status: InvitesList200DataItemStatus;
+};
+
+export type InvitesList200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type InvitesList200 = {
+  data: InvitesList200DataItem[];
+  page: InvitesList200Page;
+};
+
+export type InvitesCreateBody = {
+  /**
+     * @maxLength 254
+     * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+     */
+  email?: string;
+};
+
+export type InvitesCreate201DataStatus = typeof InvitesCreate201DataStatus[keyof typeof InvitesCreate201DataStatus];
+
+
+export const InvitesCreate201DataStatus = {
+  PENDING: 'PENDING',
+  USED: 'USED',
+  EXPIRED: 'EXPIRED',
+  REVOKED: 'REVOKED',
+} as const;
+
+export type InvitesCreate201Data = {
+  /** Código curto digitado no app, ex.: JS-7K2QX9 */
+  code: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  expiresAt: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  invitedEmail: string | null;
+  /** Conteúdo do QR Code, desenhado pelo cliente */
+  qrPayload: string;
+  status: InvitesCreate201DataStatus;
+  /** Link de uso único; só aparece na criação */
+  url: string;
+};
+
+export type InvitesCreate201 = {
+  data: InvitesCreate201Data;
+};
+
+export type InviteAcceptanceAcceptBody = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  inviteId: string;
+};
+
+export type InviteAcceptanceAccept201DataTrainer = {
+  cref: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  specialties: string[];
+};
+
+export type InviteAcceptanceAccept201Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  startedAt: string;
+  status: 'ACTIVE';
+  trainer: InviteAcceptanceAccept201DataTrainer;
+};
+
+export type InviteAcceptanceAccept201 = {
+  data: InviteAcceptanceAccept201Data;
+};
+
+export type InviteLookupResolveParams = {
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  token?: string;
+  /**
+   * @minLength 1
+   * @maxLength 32
+   */
+  code?: string;
+};
+
+export type InviteLookupResolve200DataTrainer = {
+  cref: string;
+  name: string;
+  specialties: string[];
+};
+
+export type InviteLookupResolve200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  inviteId: string;
+  trainer: InviteLookupResolve200DataTrainer;
+};
+
+export type InviteLookupResolve200 = {
+  data: InviteLookupResolve200Data;
+};
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, value]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+export const getAuthForgotPasswordUrl = () => {
+
+
+
+
+  return `/auth/forgot-password`
+}
+
+/**
+ * @summary Envia link de redefinição de senha (sempre 204)
+ */
+export const authForgotPassword = async (authForgotPasswordBody: AuthForgotPasswordBody, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getAuthForgotPasswordUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(authForgotPasswordBody)
+  }
+);}
+
+
+
+export const getAuthLoginUrl = () => {
+
+
+
+
+  return `/auth/login`
+}
+
+/**
+ * @summary Login com e-mail e senha; abre uma sessão
+ */
+export const authLogin = async (authLoginBody: AuthLoginBody, options?: Parameters<typeof apiFetch>[1]): Promise<AuthLogin200> => {
+
+  return apiFetch<AuthLogin200>(getAuthLoginUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(authLoginBody)
+  }
+);}
+
+
+
+export const getAuthLogoutUrl = () => {
+
+
+
+
+  return `/auth/logout`
+}
+
+/**
+ * @summary Encerra a sessão atual
+ */
+export const authLogout = async ( options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getAuthLogoutUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+export const getAuthLogoutAllUrl = () => {
+
+
+
+
+  return `/auth/logout-all`
+}
+
+/**
+ * @summary Encerra todas as sessões do usuário
+ */
+export const authLogoutAll = async ( options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getAuthLogoutAllUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+export const getAuthRefreshUrl = () => {
+
+
+
+
+  return `/auth/refresh`
+}
+
+/**
+ * Mobile: refreshToken no corpo. Web: corpo vazio, cookie ft_refresh e cabeçalho X-CSRF-Protection: 1 (403 sem ele ou com outra origem).
+ * @summary Troca o refresh por um par novo (rotação)
+ */
+export const authRefresh = async (authRefreshBody: AuthRefreshBody, options?: Parameters<typeof apiFetch>[1]): Promise<AuthRefresh200> => {
+
+  return apiFetch<AuthRefresh200>(getAuthRefreshUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(authRefreshBody)
+  }
+);}
+
+
+
+export const getStudentRegistrationRegisterUrl = () => {
+
+
+
+
+  return `/auth/register/student`
+}
+
+/**
+ * Convite inválido recusa o cadastro inteiro e nenhuma conta é criada.
+ * @summary Cadastro de aluno; com inviteToken, já vinculado ao treinador
+ */
+export const studentRegistrationRegister = async (studentRegistrationRegisterBody: StudentRegistrationRegisterBody, options?: Parameters<typeof apiFetch>[1]): Promise<StudentRegistrationRegister201> => {
+
+  return apiFetch<StudentRegistrationRegister201>(getStudentRegistrationRegisterUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(studentRegistrationRegisterBody)
+  }
+);}
+
+
+
+export const getAuthRegisterTrainerUrl = () => {
+
+
+
+
+  return `/auth/register/trainer`
+}
+
+/**
+ * @summary Cadastro de treinador (com CREF)
+ */
+export const authRegisterTrainer = async (authRegisterTrainerBody: AuthRegisterTrainerBody, options?: Parameters<typeof apiFetch>[1]): Promise<AuthRegisterTrainer201> => {
+
+  return apiFetch<AuthRegisterTrainer201>(getAuthRegisterTrainerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(authRegisterTrainerBody)
+  }
+);}
+
+
+
+export const getAuthResendVerificationUrl = () => {
+
+
+
+
+  return `/auth/resend-verification`
+}
+
+/**
+ * @summary Reenvia o link de verificação (sempre 204)
+ */
+export const authResendVerification = async (authResendVerificationBody: AuthResendVerificationBody, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getAuthResendVerificationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(authResendVerificationBody)
+  }
+);}
+
+
+
+export const getAuthResetPasswordUrl = () => {
+
+
+
+
+  return `/auth/reset-password`
+}
+
+/**
+ * @summary Redefine a senha com o token do link; encerra todas as sessões
+ */
+export const authResetPassword = async (authResetPasswordBody: AuthResetPasswordBody, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getAuthResetPasswordUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(authResetPasswordBody)
+  }
+);}
+
+
+
+export const getAuthListSessionsUrl = () => {
+
+
+
+
+  return `/auth/sessions`
+}
+
+/**
+ * @summary Sessões de login abertas, com a atual marcada
+ */
+export const authListSessions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<AuthListSessions200> => {
+
+  return apiFetch<AuthListSessions200>(getAuthListSessionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getAuthRevokeSessionUrl = (sessionId: string,) => {
+
+
+
+
+  return `/auth/sessions/${sessionId}`
+}
+
+/**
+ * @summary Encerra uma sessão do próprio usuário
+ */
+export const authRevokeSession = async (sessionId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getAuthRevokeSessionUrl(sessionId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getAuthVerifyEmailUrl = () => {
+
+
+
+
+  return `/auth/verify-email`
+}
+
+/**
+ * @summary Confirma o e-mail com o token do link
+ */
+export const authVerifyEmail = async (authVerifyEmailBody: AuthVerifyEmailBody, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getAuthVerifyEmailUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(authVerifyEmailBody)
+  }
+);}
+
+
+
+export const getConfigGetUrl = () => {
+
+
+
+
+  return `/config`
+}
+
+/**
+ * @summary Parâmetros públicos (meta semanal, limiares, versão mínima)
+ */
+export const configGet = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ConfigGet200> => {
+
+  return apiFetch<ConfigGet200>(getConfigGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getHealthCheckUrl = () => {
+
+
+
+
+  return `/health`
+}
+
+/**
+ * @summary Saúde do serviço (para monitoramento)
+ */
+export const healthCheck = async ( options?: Parameters<typeof apiFetch>[1]): Promise<HealthCheck200> => {
+
+  return apiFetch<HealthCheck200>(getHealthCheckUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getInvitesListUrl = (params?: InvitesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/invites?${stringifiedParams}` : `/invites`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Convites do treinador, mais novos primeiro
+ */
+export const invitesList = async (params?: InvitesListParams, options?: Parameters<typeof apiFetch>[1]): Promise<InvitesList200> => {
+
+  return apiFetch<InvitesList200>(getInvitesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getInvitesCreateUrl = () => {
+
+
+
+
+  return `/invites`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Cria convite (link, código e QR); com email, envia por e-mail
+ */
+export const invitesCreate = async (invitesCreateBody: InvitesCreateBody, options?: Parameters<typeof apiFetch>[1]): Promise<InvitesCreate201> => {
+
+  return apiFetch<InvitesCreate201>(getInvitesCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(invitesCreateBody)
+  }
+);}
+
+
+
+export const getInviteAcceptanceAcceptUrl = () => {
+
+
+
+
+  return `/invites/accept`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Aluno aceita o convite e o vínculo é criado
+ */
+export const inviteAcceptanceAccept = async (inviteAcceptanceAcceptBody: InviteAcceptanceAcceptBody, options?: Parameters<typeof apiFetch>[1]): Promise<InviteAcceptanceAccept201> => {
+
+  return apiFetch<InviteAcceptanceAccept201>(getInviteAcceptanceAcceptUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(inviteAcceptanceAcceptBody)
+  }
+);}
+
+
+
+export const getInviteLookupResolveUrl = (params?: InviteLookupResolveParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/invites/resolve?${stringifiedParams}` : `/invites/resolve`
+}
+
+/**
+ * @summary Quem convidou, antes do cadastro ou do aceite (público)
+ */
+export const inviteLookupResolve = async (params?: InviteLookupResolveParams, options?: Parameters<typeof apiFetch>[1]): Promise<InviteLookupResolve200> => {
+
+  return apiFetch<InviteLookupResolve200>(getInviteLookupResolveUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getInvitesRevokeUrl = (inviteId: string,) => {
+
+
+
+
+  return `/invites/${inviteId}`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Revoga convite pendente (repetir também responde 204)
+ */
+export const invitesRevoke = async (inviteId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getInvitesRevokeUrl(inviteId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getLinksLeaveUrl = () => {
+
+
+
+
+  return `/me/link`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Aluno encerra o vínculo (histórico mantido)
+ */
+export const linksLeave = async ( options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getLinksLeaveUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getLinksRemoveUrl = (studentId: string,) => {
+
+
+
+
+  return `/students/${studentId}/link`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Treinador remove o aluno da carteira (histórico mantido)
+ */
+export const linksRemove = async (studentId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getLinksRemoveUrl(studentId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
