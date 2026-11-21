@@ -4,3 +4,14 @@ export function formatShortDate(iso: string): string {
     new Date(iso),
   );
 }
+
+/** Instante como data pt-BR (10/11/2026), no fuso do navegador. */
+export function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat("pt-BR").format(new Date(iso));
+}
+
+/** Data local AAAA-MM-DD como 03/08/2026, sem passar por Date (não muda o dia pelo fuso). */
+export function formatLocalDate(localDate: string): string {
+  const [year, month, day] = localDate.split("-");
+  return `${day}/${month}/${year}`;
+}

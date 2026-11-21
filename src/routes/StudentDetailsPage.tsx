@@ -1,10 +1,7 @@
-import { PlaceholderPage } from "@/routes/PlaceholderPage";
+import { useParams } from "react-router";
+import { StudentProfileScreen } from "@/features/students";
 
 export default function StudentDetailsPage() {
-  return (
-    <PlaceholderPage
-      description="Acompanhe as informações deste aluno."
-      title="Perfil do aluno"
-    />
-  );
+  const { alunoId = "" } = useParams();
+  return <StudentProfileScreen key={alunoId} studentId={alunoId} />;
 }
