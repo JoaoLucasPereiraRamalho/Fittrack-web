@@ -24,18 +24,33 @@ const item = (n: number, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+const progressView = (overrides: Record<string, unknown> = {}) => ({
+  metric: "VOLUME",
+  unit: "KG",
+  period: "4W",
+  points: [],
+  variationPercent: null,
+  variationComparedTo: "PREVIOUS_PERIOD",
+  estimatedOneRepMax: null,
+  cards: { oneRm: [], completedSessionsThisMonth: 0 },
+  availableExercises: [],
+  ...overrides,
+});
+
 let pages: Response[] = [];
 beforeEach(() => {
   pages = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn(() =>
+    vi.fn((input: RequestInfo | URL) =>
       Promise.resolve(
-        pages.shift() ??
-          jsonResponse({
-            data: [],
-            page: { limit: 20, nextCursor: null, hasMore: false },
-          }),
+        String(input).includes("/sessions/timeline")
+          ? (pages.shift() ??
+              jsonResponse({
+                data: [],
+                page: { limit: 20, nextCursor: null, hasMore: false },
+              }))
+          : jsonResponse({ data: progressView() }),
       ),
     ),
   );
@@ -80,7 +95,11 @@ describe("histórico de treinos do aluno", () => {
 
     await user.click(screen.getByRole("button", { name: "Carregar mais" }));
     expect(await screen.findByText("Treino 0")).toBeInTheDocument();
-    expect(String(vi.mocked(fetch).mock.calls[1]?.[0])).toContain("cursor=c1");
+    const timelineCalls = vi
+      .mocked(fetch)
+      .mock.calls.map(([input]) => String(input))
+      .filter((url) => url.includes("/sessions/timeline"));
+    expect(timelineCalls[1]).toContain("cursor=c1");
     expect(
       screen.queryByRole("button", { name: "Carregar mais" }),
     ).not.toBeInTheDocument();
