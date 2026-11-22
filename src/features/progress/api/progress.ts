@@ -1,7 +1,9 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
+  dashboardGet,
   progressOfStudent,
   timelineList,
+  type DashboardGet200,
   type ProgressOfStudent200,
   type TimelineList200,
 } from "@/api/generated/fittrack";
@@ -50,5 +52,15 @@ export function useStudentProgress(
           ...(params.exerciseId ? { exerciseId: params.exerciseId } : {}),
         })
       ).data,
+  });
+}
+
+export type DashboardView = DashboardGet200["data"];
+
+/** Painel do treinador (GET /dashboard): tudo calculado no servidor. */
+export function useDashboard() {
+  return useQuery({
+    queryKey: [...progressKeys.all, "dashboard"] as const,
+    queryFn: async () => (await dashboardGet()).data,
   });
 }

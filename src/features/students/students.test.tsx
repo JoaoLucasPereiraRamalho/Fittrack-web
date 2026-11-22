@@ -29,16 +29,30 @@ const routes = [{ path: "/alunos", element: <StudentsScreen /> }];
 
 /** Convites passam por aqui; a carteira (GET /students) responde vazia nestes testes. */
 const invitesApi = vi.fn<typeof fetch>();
+const emptyDashboard = {
+  cards: {
+    activeStudents: { value: 0, variationThisMonth: 0 },
+    workoutsToday: { completed: 0, expected: 0 },
+    expiringMesocycles: { count: 0, withinDays: 7 },
+    averageWeeklyFrequency: { value: 0, unit: "DAYS" },
+    unreadMessages: null,
+  },
+  alerts: [],
+  agenda: [],
+  recentActivities: [],
+};
 
 beforeEach(() => {
   invitesApi.mockReset();
   vi.stubGlobal(
     "fetch",
-    vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
-      new URL(String(input)).pathname.endsWith("/students")
-        ? Promise.resolve(page([]))
-        : invitesApi(input, init),
-    ),
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const path = new URL(String(input)).pathname;
+      if (path.endsWith("/students")) return Promise.resolve(page([]));
+      if (path.endsWith("/dashboard"))
+        return Promise.resolve(jsonResponse({ data: emptyDashboard }));
+      return invitesApi(input, init);
+    }),
   );
   startSession(fakeAccessToken(), "Marina Duarte");
 });
@@ -259,7 +273,7 @@ describe("layout autenticado", () => {
       await screen.findByRole("heading", { name: "Olá, Marina" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Seu painel ainda está vazio" }),
+      await screen.findByRole("heading", { name: "Seu painel ainda está vazio" }),
     ).toBeInTheDocument();
     const nav = screen.getByRole("complementary", { name: "Navegação do treinador" });
     expect(within(nav).getByText("Marina Duarte")).toBeInTheDocument();
