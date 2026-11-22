@@ -33,7 +33,7 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
-      new URL(String(input)).pathname.endsWith("/exercises")
+      /\/(exercises|versions)$/.test(new URL(String(input)).pathname)
         ? Promise.resolve(
             jsonResponse({
               data: [],
@@ -164,7 +164,7 @@ describe("construtor: estrutura", () => {
     api.mockResolvedValue(jsonResponse({ data: view({ status: "ACTIVE" }) }));
     renderWithProviders(routes, [`/fichas/${MESOCYCLE_ID}`]);
 
-    expect(await screen.findByText(/somente leitura/)).toBeInTheDocument();
+    expect(await screen.findByText(/está ativa e não muda/)).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Salvar agora" }),
     ).not.toBeInTheDocument();

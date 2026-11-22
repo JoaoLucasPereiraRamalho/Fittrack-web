@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useReducer, useState } from "react";
-import { Link, useBlocker } from "react-router";
+import { Link, useBlocker, useLocation, useNavigate } from "react-router";
 import { ApiError } from "@/api/errors";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { ErrorState } from "@/components/layout/ErrorState";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Notice } from "@/components/ui/Notice";
 import {
   useMesocycle,
+  useCloneMesocycle,
   useSaveMesocycle,
   type MesocycleView,
 } from "@/features/prescription/api/mesocycles";
@@ -22,6 +23,8 @@ import {
 } from "@/features/prescription/builder/state";
 import { validateBuilder } from "@/features/prescription/builder/validate";
 import { ActivateDialog } from "./ActivateDialog";
+import { CloneDialog, type ClonedNotice } from "./CloneDialog";
+import { VersionHistory } from "./VersionHistory";
 import { LibraryPicker } from "./LibraryPicker";
 import { MoveButtons } from "./MoveButtons";
 import { SessionItems } from "./SessionItems";
@@ -83,6 +86,28 @@ function Builder({
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [conflict, setConflict] = useState(false);
   const [activating, setActivating] = useState(false);
+  const [cloning, setCloning] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const cloned = location.state as Partial<ClonedNotice> | null;
+  const newVersion = useCloneMesocycle(view.id);
+
+  /** Ficha ativa não muda (RN05): editar é criar a próxima versão em rascunho. */
+  const startNewVersion = () =>
+    newVersion.mutate(
+      {},
+      {
+        onSuccess: (created) => {
+          const state: ClonedNotice = {
+            clonedFrom: view.name,
+            removed: created.removedItems.map(
+              (item) => `${item.exerciseName ?? "Exercício"} (${item.sessionName})`,
+            ),
+          };
+          void navigate(`/fichas/${created.id}`, { state });
+        },
+      },
+    );
   const [activeKey, setActiveKey] = useState<string | null>(
     state.sessions[0]?.key ?? null,
   );
@@ -243,11 +268,31 @@ function Builder({
             </div>
           </div>
         ) : null}
-        {!editable ? (
-          <Notice>
-            Esta ficha não é mais um rascunho: aqui ela é somente leitura.
+        {cloned?.clonedFrom && editable ? (
+          <Notice role="status" tone="success">
+            {`Rascunho criado a partir de ${cloned.clonedFrom}.`}
+            {cloned.removed && cloned.removed.length > 0
+              ? ` Ficaram de fora porque não estão mais disponíveis: ${cloned.removed.join(", ")}.`
+              : ""}
           </Notice>
         ) : null}
+        {!editable ? (
+          <Notice>
+            {view.status === "ACTIVE"
+              ? "Esta ficha está ativa e não muda: o que o aluno já treinou continua ligado a ela. Para alterar, crie uma nova versão; ao ativá-la, esta será arquivada."
+              : "Esta ficha está arquivada: aqui ela é somente leitura."}
+          </Notice>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {view.status === "ACTIVE" ? (
+            <Button disabled={newVersion.isPending} onClick={startNewVersion}>
+              {newVersion.isPending ? "Criando versão…" : "Editar (nova versão)"}
+            </Button>
+          ) : null}
+          <Button onClick={() => setCloning(true)} variant="secondary">
+            Clonar
+          </Button>
+        </div>
         {message && !conflict ? (
           <Notice role="alert" tone="error">
             {message}
@@ -395,6 +440,7 @@ function Builder({
             />
           ) : null}
           <ValidationPanel issues={issues} />
+          <VersionHistory mesocycleId={view.id} />
           {editable ? (
             <Button
               disabled={save.isPending || conflict}
@@ -426,6 +472,9 @@ function Builder({
       </div>
       {activating ? (
         <ActivateDialog mesocycle={view} onClose={() => setActivating(false)} />
+      ) : null}
+      {cloning ? (
+        <CloneDialog mesocycle={view} onClose={() => setCloning(false)} />
       ) : null}
     </div>
   );

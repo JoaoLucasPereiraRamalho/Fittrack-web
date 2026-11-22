@@ -34,7 +34,7 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
-      if (new URL(String(input)).pathname.endsWith("/exercises")) {
+      if (/\/(exercises|versions)$/.test(new URL(String(input)).pathname)) {
         return Promise.resolve(
           jsonResponse({
             data: [],

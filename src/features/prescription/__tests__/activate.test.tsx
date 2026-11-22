@@ -42,6 +42,8 @@ beforeEach(() => {
     "fetch",
     vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const url = new URL(String(input));
+      if (url.pathname.endsWith("/versions"))
+        return Promise.resolve(jsonResponse({ data: [] }));
       if (url.pathname.endsWith("/exercises")) {
         return Promise.resolve(
           jsonResponse({

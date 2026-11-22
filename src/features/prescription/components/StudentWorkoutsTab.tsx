@@ -78,7 +78,11 @@ export function StudentWorkoutsTab({ studentId }: { studentId: string }) {
             </h2>
             <ul className="grid gap-3">
               {items.map((item) => (
-                <MesocycleCard item={item} key={item.id} />
+                <MesocycleCard
+                  item={item}
+                  key={item.id}
+                  version={versionOf(item, mesocycles.data)}
+                />
               ))}
             </ul>
           </section>
@@ -88,7 +92,19 @@ export function StudentWorkoutsTab({ studentId }: { studentId: string }) {
   );
 }
 
-function MesocycleCard({ item }: { item: MesocycleSummary }) {
+/** Número da versão: quantas fichas do aluno há na cadeia "clonado de" até esta. */
+function versionOf(item: MesocycleSummary, all: MesocycleSummary[]): number {
+  let version = 1;
+  let parent = all.find((other) => other.id === item.clonedFromId);
+  while (parent && version < all.length) {
+    version += 1;
+    const current = parent;
+    parent = all.find((other) => other.id === current.clonedFromId);
+  }
+  return version;
+}
+
+function MesocycleCard({ item, version }: { item: MesocycleSummary; version: number }) {
   const period =
     item.startsOn && item.endsOn
       ? `${formatLocalDate(item.startsOn)} a ${formatLocalDate(item.endsOn)}`
@@ -107,6 +123,11 @@ function MesocycleCard({ item }: { item: MesocycleSummary }) {
         <Link className="font-bold text-text hover:underline" to={`/fichas/${item.id}`}>
           {item.name}
         </Link>
+        {version > 1 ? (
+          <span className="ml-2 rounded-full bg-soft px-2 py-0.5 text-xs font-semibold text-text-secondary">
+            v{version}
+          </span>
+        ) : null}
         <p className="text-sm text-text-muted">
           {item.sessionCount} sessões · {item.itemCount} exercícios · {period} · {when}
         </p>

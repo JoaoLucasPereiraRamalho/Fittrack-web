@@ -49,6 +49,8 @@ const putBodies = () =>
 function api(onPut?: () => Response) {
   vi.mocked(fetch).mockImplementation((input, init) => {
     const url = new URL(String(input));
+    if (url.pathname.endsWith("/versions"))
+      return Promise.resolve(jsonResponse({ data: [] }));
     if (url.pathname.endsWith("/exercises")) {
       return Promise.resolve(
         jsonResponse({

@@ -1,10 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   mesocyclesActivate,
+  mesocyclesClone,
   mesocyclesCreate,
   mesocyclesDetail,
   mesocyclesList,
   mesocyclesUpdate,
+  mesocyclesVersions,
+  studentsListList,
+  type MesocyclesClone201,
+  type MesocyclesVersions200,
   type MesocyclesCreateBody,
   type MesocyclesDetail200,
   type MesocyclesList200,
@@ -13,11 +18,14 @@ import {
 
 export type MesocycleView = MesocyclesDetail200["data"];
 export type MesocycleSummary = MesocyclesList200["data"][number];
+export type CloneResult = MesocyclesClone201["data"];
+export type MesocycleVersion = MesocyclesVersions200["data"][number];
 
 export const mesocycleKeys = {
   all: ["mesocycles"] as const,
   detail: (id: string) => [...mesocycleKeys.all, "detail", id] as const,
   list: (studentId: string) => [...mesocycleKeys.all, "list", studentId] as const,
+  versions: (id: string) => [...mesocycleKeys.all, "versions", id] as const,
 };
 
 export function useMesocycle(id: string) {
@@ -80,5 +88,34 @@ export function useActivateMesocycle(id: string) {
       queryClient.setQueryData(mesocycleKeys.detail(id), active);
       void queryClient.invalidateQueries({ queryKey: mesocycleKeys.all });
     },
+  });
+}
+
+/** Clona para o mesmo aluno (nova versão) ou para outro aluno do treinador. */
+export function useCloneMesocycle(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { studentId?: string; name?: string }) =>
+      (await mesocyclesClone(id, input)).data,
+    onSuccess: (created) => {
+      queryClient.setQueryData(mesocycleKeys.detail(created.id), created);
+      void queryClient.invalidateQueries({ queryKey: mesocycleKeys.all });
+    },
+  });
+}
+
+export function useMesocycleVersions(id: string) {
+  return useQuery({
+    queryKey: mesocycleKeys.versions(id),
+    queryFn: async () => (await mesocyclesVersions(id)).data,
+  });
+}
+
+/** Alunos ativos do treinador, para escolher o destino do clone. */
+export function useCloneTargets() {
+  return useQuery({
+    queryKey: ["mesocycles", "clone-targets"],
+    queryFn: async () => (await studentsListList({ limit: 100, sort: "name" })).data,
+    staleTime: 60_000,
   });
 }

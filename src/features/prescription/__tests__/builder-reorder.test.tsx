@@ -59,7 +59,7 @@ beforeEach(() => {
     "fetch",
     vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
       Promise.resolve(
-        new URL(String(input)).pathname.endsWith("/exercises")
+        /\/(exercises|versions)$/.test(new URL(String(input)).pathname)
           ? jsonResponse({
               data: [],
               page: { limit: 12, nextCursor: null, hasMore: false },
