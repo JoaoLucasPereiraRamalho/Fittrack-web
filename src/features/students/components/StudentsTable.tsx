@@ -6,6 +6,7 @@ import { ErrorState } from "@/components/layout/ErrorState";
 import { LoadingState } from "@/components/layout/LoadingState";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { StudentStatusBadge } from "./StudentStatusBadge";
 import { formatDate, formatRelativeDay } from "@/lib/format-date";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import {
@@ -16,6 +17,7 @@ import {
 const STATUS_FILTERS = [
   { value: null, label: "Todos" },
   { value: "ACTIVE", label: "Ativos" },
+  { value: "ALERT", label: "Em alerta" },
   { value: "INACTIVE", label: "Inativos" },
 ] as const;
 
@@ -36,9 +38,19 @@ export function StudentsTable() {
   const term = useDebouncedValue(search.trim(), 300);
   const rawStatus = params.get("status");
   const status: StudentFilters["status"] =
-    rawStatus === "ACTIVE" || rawStatus === "INACTIVE" ? rawStatus : null;
+    rawStatus === "ACTIVE" || rawStatus === "ALERT" || rawStatus === "INACTIVE"
+      ? rawStatus
+      : null;
+  const SORTS = {
+    acesso: "lastAccessAt",
+    treino: "lastWorkoutAt",
+    status: "status",
+  } as const;
+  const rawSort = params.get("ordem");
   const sort: StudentFilters["sort"] =
-    params.get("ordem") === "acesso" ? "lastAccessAt" : "name";
+    rawSort === "acesso" || rawSort === "treino" || rawSort === "status"
+      ? SORTS[rawSort]
+      : "name";
   const students = useStudents({ search: term, status, sort });
 
   const setParam = (key: string, value: string | null) =>
@@ -92,11 +104,19 @@ export function StudentsTable() {
           <select
             className="min-h-12 rounded-md border border-border bg-surface px-4 text-text"
             onChange={(event) =>
-              setParam("ordem", event.target.value === "acesso" ? "acesso" : null)
+              setParam(
+                "ordem",
+                event.target.value === "nome" ? null : event.target.value,
+              )
             }
-            value={sort === "lastAccessAt" ? "acesso" : "nome"}
+            value={
+              (Object.entries(SORTS).find(([, value]) => value === sort)?.[0] as
+                keyof typeof SORTS | undefined) ?? "nome"
+            }
           >
             <option value="nome">Nome</option>
+            <option value="status">Alertas primeiro</option>
+            <option value="treino">Último treino</option>
             <option value="acesso">Último acesso</option>
           </select>
         </label>
@@ -130,6 +150,9 @@ export function StudentsTable() {
                 </th>
                 <th className="px-6 py-3" scope="col">
                   Objetivo
+                </th>
+                <th className="px-6 py-3" scope="col">
+                  Último treino
                 </th>
                 <th className="px-6 py-3" scope="col">
                   Último acesso
@@ -178,6 +201,11 @@ export function StudentsTable() {
                   </td>
                   <td className="px-6 py-4 text-text">{student.goal ?? "—"}</td>
                   <td className="px-6 py-4 text-text">
+                    {student.lastWorkoutAt
+                      ? formatRelativeDay(student.lastWorkoutAt)
+                      : "Nunca treinou"}
+                  </td>
+                  <td className="px-6 py-4 text-text">
                     {student.linkEndedAt
                       ? `Vínculo encerrado em ${formatDate(student.linkEndedAt)}`
                       : student.lastAccessAt
@@ -185,15 +213,16 @@ export function StudentsTable() {
                         : "Nunca entrou"}
                   </td>
                   <td className="px-6 py-4">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${student.status === "ACTIVE" ? "bg-success-bg text-success" : "bg-soft text-text-muted"}`}
-                    >
-                      {student.linkStatus === "ENDED"
-                        ? "Encerrado"
-                        : student.status === "ACTIVE"
-                          ? "Ativo"
-                          : "Inativo"}
-                    </span>
+                    {student.linkStatus === "ENDED" ? (
+                      <span className="rounded-full bg-soft px-3 py-1 text-xs font-semibold text-text-muted">
+                        Encerrado
+                      </span>
+                    ) : (
+                      <StudentStatusBadge
+                        reason={student.statusReason}
+                        status={student.status}
+                      />
+                    )}
                   </td>
                   <td
                     aria-hidden="true"

@@ -1,5 +1,6 @@
 import { useParams } from "react-router";
 import { StudentWorkoutsTab } from "@/features/prescription";
+import { StudentEvolution } from "@/features/progress";
 import { StudentProfileScreen } from "@/features/students";
 
 export default function StudentDetailsPage() {
@@ -8,6 +9,7 @@ export default function StudentDetailsPage() {
     <StudentProfileScreen
       key={alunoId}
       studentId={alunoId}
+      evolutionTab={<StudentEvolution studentId={alunoId} />}
       workoutsTab={<StudentWorkoutsTab studentId={alunoId} />}
     />
   );

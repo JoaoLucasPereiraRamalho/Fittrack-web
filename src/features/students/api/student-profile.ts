@@ -29,8 +29,8 @@ export type StudentListItem = StudentsListList200["data"][number];
 
 export interface StudentFilters {
   search: string;
-  status: "ACTIVE" | "INACTIVE" | null;
-  sort: "name" | "lastAccessAt";
+  status: "ACTIVE" | "ALERT" | "INACTIVE" | null;
+  sort: "name" | "lastAccessAt" | "lastWorkoutAt" | "status";
 }
 
 export const studentKeys = {

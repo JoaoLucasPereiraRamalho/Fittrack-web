@@ -169,4 +169,40 @@ describe("tabela de alunos", () => {
     expect(within(table).getByText(/Vínculo encerrado em/)).toBeInTheDocument();
     expect(within(table).queryByRole("link")).not.toBeInTheDocument();
   });
+
+  it("status do servidor com motivo; filtro Em alerta e ordem por alertas vão na URL e na consulta", async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetch).mockImplementation(() =>
+      Promise.resolve(
+        page([
+          student("s1", "Carlos Eduardo", {
+            status: "ALERT",
+            statusReason: "HIGH_RPE",
+            lastWorkoutAt: "2026-11-20T20:00:00Z",
+          }),
+          student("s2", "Ana Souza", {
+            status: "INACTIVE",
+            statusReason: "NO_WORKOUT_7_DAYS",
+          }),
+        ]),
+      ),
+    );
+    renderWithProviders(routes, ["/alunos"]);
+
+    const table = await screen.findByRole("table", {
+      name: "Alunos com vínculo ativo",
+    });
+    expect(within(table).getByText("Em alerta")).toHaveTextContent(
+      "Em alerta: esforço muito alto recente",
+    );
+    expect(within(table).getByText("Inativo")).toBeInTheDocument();
+    expect(within(table).getByText("Nunca treinou")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Em alerta" }));
+    await user.selectOptions(screen.getByLabelText("Ordenar por"), "status");
+
+    const last = listCalls().at(-1);
+    expect(last?.searchParams.get("status")).toBe("ALERT");
+    expect(last?.searchParams.get("sort")).toBe("status");
+  });
 });

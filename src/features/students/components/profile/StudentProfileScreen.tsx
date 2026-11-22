@@ -10,6 +10,7 @@ import {
   useStudentSummary,
   type StudentSummary,
 } from "@/features/students/api/student-profile";
+import { StudentStatusBadge } from "@/features/students/components/StudentStatusBadge";
 import { AnamnesisTab } from "./AnamnesisTab";
 import { EndLinkDialog } from "./EndLinkDialog";
 import { MeasurementsTab } from "./MeasurementsTab";
@@ -35,10 +36,13 @@ function initials(name: string) {
 export function StudentProfileScreen({
   studentId,
   workoutsTab,
+  evolutionTab,
 }: {
   studentId: string;
   /** Conteúdo da aba Treinos, montado pela rota (vem de outra feature). */
   workoutsTab?: ReactNode;
+  /** Conteúdo da aba Evolução, montado pela rota (feature progress). */
+  evolutionTab?: ReactNode;
 }) {
   const [params, setParams] = useSearchParams();
   const raw = params.get("aba");
@@ -120,12 +124,14 @@ export function StudentProfileScreen({
               </EmptyState>
             ))
           : null}
-        {tab === "evolucao" ? (
-          <EmptyState
-            description="Gráficos de carga e frequência chegam com o registro das sessões."
-            title="Evolução em breve"
-          />
-        ) : null}
+        {tab === "evolucao"
+          ? (evolutionTab ?? (
+              <EmptyState
+                description="Gráficos de carga e frequência chegam com o registro das sessões."
+                title="Evolução em breve"
+              />
+            ))
+          : null}
       </div>
       {ending ? (
         <EndLinkDialog
@@ -158,11 +164,7 @@ function ProfileHeader({ summary }: { summary: StudentSummary }) {
           <h1 className="text-3xl font-bold tracking-tight text-text">
             {summary.name}
           </h1>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${summary.status === "ACTIVE" ? "bg-success-bg text-success" : "bg-soft text-text-muted"}`}
-          >
-            {summary.status === "ACTIVE" ? "Ativo" : "Inativo"}
-          </span>
+          <StudentStatusBadge reason={summary.statusReason} status={summary.status} />
         </div>
         <p className="text-text-muted">{details.join(" · ")}</p>
       </div>
