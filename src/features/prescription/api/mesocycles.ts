@@ -1,14 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  mesocyclesActivate,
   mesocyclesCreate,
   mesocyclesDetail,
+  mesocyclesList,
   mesocyclesUpdate,
   type MesocyclesCreateBody,
   type MesocyclesDetail200,
+  type MesocyclesList200,
   type MesocyclesUpdateBody,
 } from "@/api/generated/fittrack";
 
 export type MesocycleView = MesocyclesDetail200["data"];
+export type MesocycleSummary = MesocyclesList200["data"][number];
 
 export const mesocycleKeys = {
   all: ["mesocycles"] as const,
@@ -55,6 +59,26 @@ export function useSaveMesocycle(id: string) {
       void queryClient.invalidateQueries({
         queryKey: mesocycleKeys.list(saved.studentId),
       });
+    },
+  });
+}
+
+/** Fichas do aluno (todas as versões), mais novas primeiro. */
+export function useStudentMesocycles(studentId: string) {
+  return useQuery({
+    queryKey: mesocycleKeys.list(studentId),
+    queryFn: async () => (await mesocyclesList({ studentId })).data,
+  });
+}
+
+/** Ativa: a API arquiva a ficha ativa anterior na mesma transação e avisa o aluno. */
+export function useActivateMesocycle(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await mesocyclesActivate(id)).data,
+    onSuccess: (active) => {
+      queryClient.setQueryData(mesocycleKeys.detail(id), active);
+      void queryClient.invalidateQueries({ queryKey: mesocycleKeys.all });
     },
   });
 }

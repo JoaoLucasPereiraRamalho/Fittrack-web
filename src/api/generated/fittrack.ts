@@ -2115,6 +2115,359 @@ export type MesocyclesUpdate200 = {
   data: MesocyclesUpdate200Data;
 };
 
+export type MesocyclesActivate200DataSessionsItemItemsItemExerciseEquipment = {
+  key: string;
+  label: string;
+};
+
+export type MesocyclesActivate200DataSessionsItemItemsItemExerciseMuscleGroup = {
+  key: string;
+  label: string;
+};
+
+export type MesocyclesActivate200DataSessionsItemItemsItemExercise = {
+  equipment: MesocyclesActivate200DataSessionsItemItemsItemExerciseEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: MesocyclesActivate200DataSessionsItemItemsItemExerciseMuscleGroup;
+  name: string;
+  thumbnailUrl: string | null;
+} | null;
+
+export type MesocyclesActivate200DataSessionsItemItemsItemGroupType = typeof MesocyclesActivate200DataSessionsItemItemsItemGroupType[keyof typeof MesocyclesActivate200DataSessionsItemItemsItemGroupType];
+
+
+export const MesocyclesActivate200DataSessionsItemItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type MesocyclesActivate200DataSessionsItemItemsItemGroup = {
+  key: string;
+  type: MesocyclesActivate200DataSessionsItemItemsItemGroupType;
+} | null;
+
+export type MesocyclesActivate200DataSessionsItemItemsItem = {
+  /** @nullable */
+  cadence: string | null;
+  exercise: MesocyclesActivate200DataSessionsItemItemsItemExercise;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  group: MesocyclesActivate200DataSessionsItemItemsItemGroup;
+  /** @nullable */
+  note: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedItemId: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+export type MesocyclesActivate200DataSessionsItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  estimatedMinutes: number;
+  items: MesocyclesActivate200DataSessionsItemItemsItem[];
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  /** @nullable */
+  subtitle: string | null;
+};
+
+export type MesocyclesActivate200DataStatus = typeof MesocyclesActivate200DataStatus[keyof typeof MesocyclesActivate200DataStatus];
+
+
+export const MesocyclesActivate200DataStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type MesocyclesActivate200Data = {
+  activatedAt: string | null;
+  archivedAt: string | null;
+  clonedFromId: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  endsOn: string | null;
+  /** @nullable */
+  focus: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  ownerId: string;
+  sessions: MesocyclesActivate200DataSessionsItem[];
+  startsOn: string | null;
+  status: MesocyclesActivate200DataStatus;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  /**
+     * Envie de volta no PUT (controle otimista)
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+};
+
+export type MesocyclesActivate200 = {
+  data: MesocyclesActivate200Data;
+};
+
+export type MesocyclesArchive200DataSessionsItemItemsItemExerciseEquipment = {
+  key: string;
+  label: string;
+};
+
+export type MesocyclesArchive200DataSessionsItemItemsItemExerciseMuscleGroup = {
+  key: string;
+  label: string;
+};
+
+export type MesocyclesArchive200DataSessionsItemItemsItemExercise = {
+  equipment: MesocyclesArchive200DataSessionsItemItemsItemExerciseEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: MesocyclesArchive200DataSessionsItemItemsItemExerciseMuscleGroup;
+  name: string;
+  thumbnailUrl: string | null;
+} | null;
+
+export type MesocyclesArchive200DataSessionsItemItemsItemGroupType = typeof MesocyclesArchive200DataSessionsItemItemsItemGroupType[keyof typeof MesocyclesArchive200DataSessionsItemItemsItemGroupType];
+
+
+export const MesocyclesArchive200DataSessionsItemItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type MesocyclesArchive200DataSessionsItemItemsItemGroup = {
+  key: string;
+  type: MesocyclesArchive200DataSessionsItemItemsItemGroupType;
+} | null;
+
+export type MesocyclesArchive200DataSessionsItemItemsItem = {
+  /** @nullable */
+  cadence: string | null;
+  exercise: MesocyclesArchive200DataSessionsItemItemsItemExercise;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  group: MesocyclesArchive200DataSessionsItemItemsItemGroup;
+  /** @nullable */
+  note: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedItemId: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+export type MesocyclesArchive200DataSessionsItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  estimatedMinutes: number;
+  items: MesocyclesArchive200DataSessionsItemItemsItem[];
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  /** @nullable */
+  subtitle: string | null;
+};
+
+export type MesocyclesArchive200DataStatus = typeof MesocyclesArchive200DataStatus[keyof typeof MesocyclesArchive200DataStatus];
+
+
+export const MesocyclesArchive200DataStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type MesocyclesArchive200Data = {
+  activatedAt: string | null;
+  archivedAt: string | null;
+  clonedFromId: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  endsOn: string | null;
+  /** @nullable */
+  focus: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  ownerId: string;
+  sessions: MesocyclesArchive200DataSessionsItem[];
+  startsOn: string | null;
+  status: MesocyclesArchive200DataStatus;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  /**
+     * Envie de volta no PUT (controle otimista)
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+};
+
+export type MesocyclesArchive200 = {
+  data: MesocyclesArchive200Data;
+};
+
+export type NotificationsListParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+  unread?: NotificationsListUnread;
+};
+
+export type NotificationsListUnread = typeof NotificationsListUnread[keyof typeof NotificationsListUnread];
+
+
+export const NotificationsListUnread = {
+  true: 'true',
+  false: 'false',
+} as const;
+
+export type NotificationsList200DataItemTargetParams = {[key: string]: string};
+
+export type NotificationsList200DataItemTarget = {
+  params: NotificationsList200DataItemTargetParams;
+  screen: string;
+};
+
+export type NotificationsList200DataItem = {
+  /** @nullable */
+  body: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  readAt: string | null;
+  target: NotificationsList200DataItemTarget;
+  title: string;
+  type: string;
+};
+
+export type NotificationsList200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type NotificationsList200 = {
+  data: NotificationsList200DataItem[];
+  page: NotificationsList200Page;
+};
+
+export type NotificationsMarkReadBody = {
+  /**
+     * @minItems 1
+     * @maxItems 100
+     * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+     */
+  ids: string[];
+} | {
+  all: true;
+};
+
+export type NotificationsMarkRead200Data = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  marked: number;
+};
+
+export type NotificationsMarkRead200 = {
+  data: NotificationsMarkRead200Data;
+};
+
+export type NotificationsUnreadCount200Data = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  unread: number;
+};
+
+export type NotificationsUnreadCount200 = {
+  data: NotificationsUnreadCount200Data;
+};
+
 export type StudentsListListParams = {
   /**
    * @minimum 1
@@ -3622,6 +3975,133 @@ export const mesocyclesUpdate = async (mesocycleId: string,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(mesocyclesUpdateBody)
+  }
+);}
+
+
+
+export const getMesocyclesActivateUrl = (mesocycleId: string,) => {
+
+
+
+
+  return `/mesocycles/${mesocycleId}/activate`
+}
+
+/**
+ * @summary Ativa a ficha para o aluno (arquiva a ativa anterior; notifica o aluno)
+ */
+export const mesocyclesActivate = async (mesocycleId: string, options?: Parameters<typeof apiFetch>[1]): Promise<MesocyclesActivate200> => {
+
+  return apiFetch<MesocyclesActivate200>(getMesocyclesActivateUrl(mesocycleId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+export const getMesocyclesArchiveUrl = (mesocycleId: string,) => {
+
+
+
+
+  return `/mesocycles/${mesocycleId}/archive`
+}
+
+/**
+ * @summary Arquiva a ficha ativa (o aluno fica sem treino ativo)
+ */
+export const mesocyclesArchive = async (mesocycleId: string, options?: Parameters<typeof apiFetch>[1]): Promise<MesocyclesArchive200> => {
+
+  return apiFetch<MesocyclesArchive200>(getMesocyclesArchiveUrl(mesocycleId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+export const getNotificationsListUrl = (params?: NotificationsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/notifications?${stringifiedParams}` : `/notifications`
+}
+
+/**
+ * @summary Notificações do usuário (sino), mais recentes primeiro
+ */
+export const notificationsList = async (params?: NotificationsListParams, options?: Parameters<typeof apiFetch>[1]): Promise<NotificationsList200> => {
+
+  return apiFetch<NotificationsList200>(getNotificationsListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getNotificationsMarkReadUrl = () => {
+
+
+
+
+  return `/notifications/read`
+}
+
+/**
+ * @summary Marca notificações como lidas (as indicadas ou todas)
+ */
+export const notificationsMarkRead = async (notificationsMarkReadBody: NotificationsMarkReadBody, options?: Parameters<typeof apiFetch>[1]): Promise<NotificationsMarkRead200> => {
+
+  return apiFetch<NotificationsMarkRead200>(getNotificationsMarkReadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(notificationsMarkReadBody)
+  }
+);}
+
+
+
+export const getNotificationsUnreadCountUrl = () => {
+
+
+
+
+  return `/notifications/unread-count`
+}
+
+/**
+ * @summary Quantas notificações não lidas (indicador do sino)
+ */
+export const notificationsUnreadCount = async ( options?: Parameters<typeof apiFetch>[1]): Promise<NotificationsUnreadCount200> => {
+
+  return apiFetch<NotificationsUnreadCount200>(getNotificationsUnreadCountUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
 );}
 

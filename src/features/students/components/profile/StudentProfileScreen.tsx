@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { ApiError } from "@/api/errors";
@@ -32,7 +32,14 @@ function initials(name: string) {
  * Design: web-aluno_visao e abas. A aba fica na URL (?aba=); o cabeçalho e cada aba têm a sua
  * consulta em cache, então trocar de aba não recarrega o resto.
  */
-export function StudentProfileScreen({ studentId }: { studentId: string }) {
+export function StudentProfileScreen({
+  studentId,
+  workoutsTab,
+}: {
+  studentId: string;
+  /** Conteúdo da aba Treinos, montado pela rota (vem de outra feature). */
+  workoutsTab?: ReactNode;
+}) {
   const [params, setParams] = useSearchParams();
   const raw = params.get("aba");
   const tab: ProfileTab = isProfileTab(raw) ? raw : "visao";
@@ -98,19 +105,21 @@ export function StudentProfileScreen({ studentId }: { studentId: string }) {
         {tab === "anamnese" ? <AnamnesisTab studentId={studentId} /> : null}
         {tab === "medidas" ? <MeasurementsTab studentId={studentId} /> : null}
         {tab === "anotacoes" ? <NotesTab studentId={studentId} /> : null}
-        {tab === "treinos" ? (
-          <EmptyState
-            description="Monte a ficha do aluno no construtor: sessões, exercícios e parâmetros."
-            title="Fichas de treino"
-          >
-            <Link
-              className="mt-4 inline-flex min-h-12 items-center rounded-md bg-primary px-5 font-semibold text-primary-contrast hover:bg-primary-hover"
-              to={`/alunos/${studentId}/fichas/nova`}
-            >
-              Nova ficha
-            </Link>
-          </EmptyState>
-        ) : null}
+        {tab === "treinos"
+          ? (workoutsTab ?? (
+              <EmptyState
+                description="Monte a ficha do aluno no construtor: sessões, exercícios e parâmetros."
+                title="Fichas de treino"
+              >
+                <Link
+                  className="mt-4 inline-flex min-h-12 items-center rounded-md bg-primary px-5 font-semibold text-primary-contrast hover:bg-primary-hover"
+                  to={`/alunos/${studentId}/fichas/nova`}
+                >
+                  Nova ficha
+                </Link>
+              </EmptyState>
+            ))
+          : null}
         {tab === "evolucao" ? (
           <EmptyState
             description="Gráficos de carga e frequência chegam com o registro das sessões."

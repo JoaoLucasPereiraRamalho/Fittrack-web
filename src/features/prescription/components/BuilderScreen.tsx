@@ -21,6 +21,7 @@ import {
   type BuilderState,
 } from "@/features/prescription/builder/state";
 import { validateBuilder } from "@/features/prescription/builder/validate";
+import { ActivateDialog } from "./ActivateDialog";
 import { LibraryPicker } from "./LibraryPicker";
 import { MoveButtons } from "./MoveButtons";
 import { SessionItems } from "./SessionItems";
@@ -81,6 +82,7 @@ function Builder({
   const [savedState, setSavedState] = useState(state);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [conflict, setConflict] = useState(false);
+  const [activating, setActivating] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(
     state.sessions[0]?.key ?? null,
   );
@@ -402,8 +404,29 @@ function Builder({
               Salvar agora
             </Button>
           ) : null}
+          {editable ? (
+            <>
+              <Button
+                disabled={issues.length > 0 || dirty || save.isPending || conflict}
+                onClick={() => setActivating(true)}
+                size="lg"
+              >
+                Ativar treino
+              </Button>
+              <p className="text-center text-sm text-text-muted">
+                {issues.length > 0
+                  ? "Resolva os itens da validação para ativar."
+                  : dirty || save.isPending
+                    ? "Espere o salvamento para ativar."
+                    : "O treino atual do aluno será arquivado ao ativar."}
+              </p>
+            </>
+          ) : null}
         </aside>
       </div>
+      {activating ? (
+        <ActivateDialog mesocycle={view} onClose={() => setActivating(false)} />
+      ) : null}
     </div>
   );
 }
