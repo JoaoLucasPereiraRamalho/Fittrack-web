@@ -3051,6 +3051,429 @@ export type StudentProfileUpdateNote200 = {
   data: StudentProfileUpdateNote200Data;
 };
 
+export type TemplatesList200DataItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  focus: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  itemCount: number;
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sessionCount: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  /** Duração da ficha de origem */
+  weeks: number | null;
+};
+
+export type TemplatesList200 = {
+  data: TemplatesList200DataItem[];
+};
+
+export type TemplatesCreateBody = {
+  description?: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  fromMesocycleId: string;
+  /** @maxLength 500 */
+  name: string;
+};
+
+export type TemplatesCreate201DataSessionsItemItemsItemExerciseEquipment = {
+  key: string;
+  label: string;
+};
+
+export type TemplatesCreate201DataSessionsItemItemsItemExerciseMuscleGroup = {
+  key: string;
+  label: string;
+};
+
+export type TemplatesCreate201DataSessionsItemItemsItemExercise = {
+  equipment: TemplatesCreate201DataSessionsItemItemsItemExerciseEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: TemplatesCreate201DataSessionsItemItemsItemExerciseMuscleGroup;
+  name: string;
+  thumbnailUrl: string | null;
+} | null;
+
+export type TemplatesCreate201DataSessionsItemItemsItemGroupType = typeof TemplatesCreate201DataSessionsItemItemsItemGroupType[keyof typeof TemplatesCreate201DataSessionsItemItemsItemGroupType];
+
+
+export const TemplatesCreate201DataSessionsItemItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type TemplatesCreate201DataSessionsItemItemsItemGroup = {
+  key: string;
+  type: TemplatesCreate201DataSessionsItemItemsItemGroupType;
+} | null;
+
+export type TemplatesCreate201DataSessionsItemItemsItem = {
+  /** @nullable */
+  cadence: string | null;
+  exercise: TemplatesCreate201DataSessionsItemItemsItemExercise;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  group: TemplatesCreate201DataSessionsItemItemsItemGroup;
+  /** @nullable */
+  note: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+export type TemplatesCreate201DataSessionsItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  estimatedMinutes: number;
+  items: TemplatesCreate201DataSessionsItemItemsItem[];
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @nullable */
+  subtitle: string | null;
+};
+
+export type TemplatesCreate201Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  focus: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  itemCount: number;
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sessionCount: number;
+  sessions: TemplatesCreate201DataSessionsItem[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  /** Duração da ficha de origem */
+  weeks: number | null;
+};
+
+export type TemplatesCreate201 = {
+  data: TemplatesCreate201Data;
+};
+
+export type TemplatesDetail200DataSessionsItemItemsItemExerciseEquipment = {
+  key: string;
+  label: string;
+};
+
+export type TemplatesDetail200DataSessionsItemItemsItemExerciseMuscleGroup = {
+  key: string;
+  label: string;
+};
+
+export type TemplatesDetail200DataSessionsItemItemsItemExercise = {
+  equipment: TemplatesDetail200DataSessionsItemItemsItemExerciseEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: TemplatesDetail200DataSessionsItemItemsItemExerciseMuscleGroup;
+  name: string;
+  thumbnailUrl: string | null;
+} | null;
+
+export type TemplatesDetail200DataSessionsItemItemsItemGroupType = typeof TemplatesDetail200DataSessionsItemItemsItemGroupType[keyof typeof TemplatesDetail200DataSessionsItemItemsItemGroupType];
+
+
+export const TemplatesDetail200DataSessionsItemItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type TemplatesDetail200DataSessionsItemItemsItemGroup = {
+  key: string;
+  type: TemplatesDetail200DataSessionsItemItemsItemGroupType;
+} | null;
+
+export type TemplatesDetail200DataSessionsItemItemsItem = {
+  /** @nullable */
+  cadence: string | null;
+  exercise: TemplatesDetail200DataSessionsItemItemsItemExercise;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  group: TemplatesDetail200DataSessionsItemItemsItemGroup;
+  /** @nullable */
+  note: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+export type TemplatesDetail200DataSessionsItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  estimatedMinutes: number;
+  items: TemplatesDetail200DataSessionsItemItemsItem[];
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @nullable */
+  subtitle: string | null;
+};
+
+export type TemplatesDetail200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  focus: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  itemCount: number;
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sessionCount: number;
+  sessions: TemplatesDetail200DataSessionsItem[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  /** Duração da ficha de origem */
+  weeks: number | null;
+};
+
+export type TemplatesDetail200 = {
+  data: TemplatesDetail200Data;
+};
+
+export type TemplatesInstantiateBody = {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name?: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId: string;
+};
+
+export type TemplatesInstantiate201DataRemovedItemsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  /** @nullable */
+  exerciseName: string | null;
+  sessionName: string;
+};
+
+export type TemplatesInstantiate201DataSessionsItemItemsItemExerciseEquipment = {
+  key: string;
+  label: string;
+};
+
+export type TemplatesInstantiate201DataSessionsItemItemsItemExerciseMuscleGroup = {
+  key: string;
+  label: string;
+};
+
+export type TemplatesInstantiate201DataSessionsItemItemsItemExercise = {
+  equipment: TemplatesInstantiate201DataSessionsItemItemsItemExerciseEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: TemplatesInstantiate201DataSessionsItemItemsItemExerciseMuscleGroup;
+  name: string;
+  thumbnailUrl: string | null;
+} | null;
+
+export type TemplatesInstantiate201DataSessionsItemItemsItemGroupType = typeof TemplatesInstantiate201DataSessionsItemItemsItemGroupType[keyof typeof TemplatesInstantiate201DataSessionsItemItemsItemGroupType];
+
+
+export const TemplatesInstantiate201DataSessionsItemItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type TemplatesInstantiate201DataSessionsItemItemsItemGroup = {
+  key: string;
+  type: TemplatesInstantiate201DataSessionsItemItemsItemGroupType;
+} | null;
+
+export type TemplatesInstantiate201DataSessionsItemItemsItem = {
+  /** @nullable */
+  cadence: string | null;
+  exercise: TemplatesInstantiate201DataSessionsItemItemsItemExercise;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  group: TemplatesInstantiate201DataSessionsItemItemsItemGroup;
+  /** @nullable */
+  note: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedItemId: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+export type TemplatesInstantiate201DataSessionsItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  estimatedMinutes: number;
+  items: TemplatesInstantiate201DataSessionsItemItemsItem[];
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  /** @nullable */
+  subtitle: string | null;
+};
+
+export type TemplatesInstantiate201DataStatus = typeof TemplatesInstantiate201DataStatus[keyof typeof TemplatesInstantiate201DataStatus];
+
+
+export const TemplatesInstantiate201DataStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type TemplatesInstantiate201Data = {
+  activatedAt: string | null;
+  archivedAt: string | null;
+  clonedFromId: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  endsOn: string | null;
+  /** @nullable */
+  focus: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  ownerId: string;
+  removedItems: TemplatesInstantiate201DataRemovedItemsItem[];
+  sessions: TemplatesInstantiate201DataSessionsItem[];
+  startsOn: string | null;
+  status: TemplatesInstantiate201DataStatus;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  /**
+     * Envie de volta no PUT (controle otimista)
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+};
+
+export type TemplatesInstantiate201 = {
+  data: TemplatesInstantiate201Data;
+};
+
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | undefined>)[]) => {
   const seen = new Set<string>();
   const layers: [string, string | readonly string[]][][] = [];
@@ -4589,5 +5012,131 @@ export const studentProfileUpdateNote = async (studentId: string,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(studentProfileUpdateNoteBody)
+  }
+);}
+
+
+
+export const getTemplatesListUrl = () => {
+
+
+
+
+  return `/templates`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Templates do treinador, mais novos primeiro
+ */
+export const templatesList = async ( options?: Parameters<typeof apiFetch>[1]): Promise<TemplatesList200> => {
+
+  return apiFetch<TemplatesList200>(getTemplatesListUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getTemplatesCreateUrl = () => {
+
+
+
+
+  return `/templates`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Salva a estrutura de uma ficha como template (sem dados do aluno)
+ */
+export const templatesCreate = async (templatesCreateBody: TemplatesCreateBody, options?: Parameters<typeof apiFetch>[1]): Promise<TemplatesCreate201> => {
+
+  return apiFetch<TemplatesCreate201>(getTemplatesCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(templatesCreateBody)
+  }
+);}
+
+
+
+export const getTemplatesRemoveUrl = (templateId: string,) => {
+
+
+
+
+  return `/templates/${templateId}`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Exclui o template (as fichas criadas a partir dele não mudam)
+ */
+export const templatesRemove = async (templateId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getTemplatesRemoveUrl(templateId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getTemplatesDetailUrl = (templateId: string,) => {
+
+
+
+
+  return `/templates/${templateId}`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Estrutura do template
+ */
+export const templatesDetail = async (templateId: string, options?: Parameters<typeof apiFetch>[1]): Promise<TemplatesDetail200> => {
+
+  return apiFetch<TemplatesDetail200>(getTemplatesDetailUrl(templateId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getTemplatesInstantiateUrl = (templateId: string,) => {
+
+
+
+
+  return `/templates/${templateId}/instantiate`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Cria um rascunho independente para um aluno a partir do template
+ */
+export const templatesInstantiate = async (templateId: string,
+    templatesInstantiateBody: TemplatesInstantiateBody, options?: Parameters<typeof apiFetch>[1]): Promise<TemplatesInstantiate201> => {
+
+  return apiFetch<TemplatesInstantiate201>(getTemplatesInstantiateUrl(templateId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(templatesInstantiateBody)
   }
 );}

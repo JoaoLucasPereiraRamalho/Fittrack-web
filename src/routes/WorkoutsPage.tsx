@@ -1,10 +1,5 @@
-import { PlaceholderPage } from "@/routes/PlaceholderPage";
+import { TemplatesScreen } from "@/features/prescription";
 
 export default function WorkoutsPage() {
-  return (
-    <PlaceholderPage
-      description="Consulte seus treinos e templates."
-      title="Treinos e templates"
-    />
-  );
+  return <TemplatesScreen />;
 }

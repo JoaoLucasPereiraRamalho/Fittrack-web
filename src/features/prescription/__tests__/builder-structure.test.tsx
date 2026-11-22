@@ -33,7 +33,7 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
-      /\/(exercises|versions)$/.test(new URL(String(input)).pathname)
+      /\/(exercises|versions|templates)$/.test(new URL(String(input)).pathname)
         ? Promise.resolve(
             jsonResponse({
               data: [],

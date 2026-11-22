@@ -24,6 +24,7 @@ import {
 import { validateBuilder } from "@/features/prescription/builder/validate";
 import { ActivateDialog } from "./ActivateDialog";
 import { CloneDialog, type ClonedNotice } from "./CloneDialog";
+import { SaveTemplateDialog } from "./SaveTemplateDialog";
 import { VersionHistory } from "./VersionHistory";
 import { LibraryPicker } from "./LibraryPicker";
 import { MoveButtons } from "./MoveButtons";
@@ -87,6 +88,7 @@ function Builder({
   const [conflict, setConflict] = useState(false);
   const [activating, setActivating] = useState(false);
   const [cloning, setCloning] = useState(false);
+  const [savingTemplate, setSavingTemplate] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const cloned = location.state as Partial<ClonedNotice> | null;
@@ -292,6 +294,9 @@ function Builder({
           <Button onClick={() => setCloning(true)} variant="secondary">
             Clonar
           </Button>
+          <Button onClick={() => setSavingTemplate(true)} variant="secondary">
+            Salvar como template
+          </Button>
         </div>
         {message && !conflict ? (
           <Notice role="alert" tone="error">
@@ -472,6 +477,9 @@ function Builder({
       </div>
       {activating ? (
         <ActivateDialog mesocycle={view} onClose={() => setActivating(false)} />
+      ) : null}
+      {savingTemplate ? (
+        <SaveTemplateDialog mesocycle={view} onClose={() => setSavingTemplate(false)} />
       ) : null}
       {cloning ? (
         <CloneDialog mesocycle={view} onClose={() => setCloning(false)} />
