@@ -125,8 +125,93 @@ export function toBody(state: BuilderState, version: number): MesocyclesUpdateBo
   };
 }
 
+export type ItemField =
+  "sets" | "repsMin" | "repsMax" | "restSeconds" | "cadence" | "note";
+
+export interface PickedExercise {
+  id: string;
+  name: string;
+  muscleGroup: string;
+}
+
+export const MAX_ITEMS_PER_SESSION = 30;
+
+/** Parâmetros de partida ao adicionar (o treinador ajusta depois). */
+export function newItem(exercise: PickedExercise): ItemDraft {
+  return {
+    key: nextKey(),
+    exerciseId: exercise.id,
+    exerciseName: exercise.name,
+    muscleGroup: exercise.muscleGroup,
+    sets: "3",
+    repsMin: "10",
+    repsMax: "12",
+    restSeconds: "60",
+    cadence: "",
+    note: "",
+    group: null,
+  };
+}
+
+/**
+ * Agrupa o item com o seguinte (bi-set, super-set, circuito) ou desfaz. O bloco ganha a chave
+ * do primeiro item; agrupar com quem já está num bloco estende o bloco.
+ */
+function groupWithNext(
+  items: ItemDraft[],
+  index: number,
+  type: GroupType | null,
+): ItemDraft[] {
+  const current = items[index];
+  const next = items[index + 1];
+  if (!current) return items;
+  if (type === null) {
+    const key = current.group?.key;
+    return items.map((item, i) =>
+      key && item.group?.key === key && i >= index ? { ...item, group: null } : item,
+    );
+  }
+  if (!next) return items;
+  const key = current.group?.key ?? `g-${current.key}`;
+  const members = new Set([current.key, next.key]);
+  if (current.group)
+    items.forEach((item) => item.group?.key === key && members.add(item.key));
+  if (next.group)
+    items.forEach(
+      (item) => item.group?.key === next.group?.key && members.add(item.key),
+    );
+  return items.map((item) =>
+    members.has(item.key) ? { ...item, group: { key, type } } : item,
+  );
+}
+
+/** Bloco com um item só deixa de ser bloco (a API recusa bi-set de um exercício). */
+function dropLonelyGroups(items: ItemDraft[]): ItemDraft[] {
+  return items.map((item) =>
+    item.group &&
+    items.filter((other) => other.group?.key === item.group?.key).length < 2
+      ? { ...item, group: null }
+      : item,
+  );
+}
+
 export type BuilderAction =
   | { type: "load"; state: BuilderState }
+  | { type: "addItem"; sessionKey: string; exercise: PickedExercise }
+  | {
+      type: "updateItem";
+      sessionKey: string;
+      itemKey: string;
+      field: ItemField;
+      value: string;
+    }
+  | { type: "removeItem"; sessionKey: string; itemKey: string }
+  | {
+      type: "groupWithNext";
+      sessionKey: string;
+      itemKey: string;
+      groupType: GroupType | null;
+    }
   | { type: "set"; field: "name" | "focus" | "startsOn" | "weeks"; value: string }
   | { type: "addSession" }
   | { type: "removeSession"; sessionKey: string }
@@ -158,6 +243,38 @@ export function builderReducer(
         ...state,
         sessions: state.sessions.filter((session) => session.key !== action.sessionKey),
       };
+    case "addItem":
+      return mapSession(state, action.sessionKey, (session) =>
+        session.items.length >= MAX_ITEMS_PER_SESSION
+          ? session
+          : { ...session, items: [...session.items, newItem(action.exercise)] },
+      );
+    case "updateItem":
+      return mapSession(state, action.sessionKey, (session) => ({
+        ...session,
+        items: session.items.map((item) =>
+          item.key === action.itemKey
+            ? { ...item, [action.field]: action.value }
+            : item,
+        ),
+      }));
+    case "removeItem":
+      return mapSession(state, action.sessionKey, (session) => ({
+        ...session,
+        items: dropLonelyGroups(
+          session.items.filter((item) => item.key !== action.itemKey),
+        ),
+      }));
+    case "groupWithNext":
+      return mapSession(state, action.sessionKey, (session) => {
+        const index = session.items.findIndex((item) => item.key === action.itemKey);
+        return {
+          ...session,
+          items: dropLonelyGroups(
+            groupWithNext(session.items, index, action.groupType),
+          ),
+        };
+      });
     case "updateSession":
       return {
         ...state,
@@ -168,4 +285,17 @@ export function builderReducer(
         ),
       };
   }
+}
+
+function mapSession(
+  state: BuilderState,
+  sessionKey: string,
+  update: (session: SessionDraft) => SessionDraft,
+): BuilderState {
+  return {
+    ...state,
+    sessions: state.sessions.map((session) =>
+      session.key === sessionKey ? update(session) : session,
+    ),
+  };
 }

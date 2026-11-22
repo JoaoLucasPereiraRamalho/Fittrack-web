@@ -20,6 +20,8 @@ import {
   type BuilderState,
 } from "@/features/prescription/builder/state";
 import { validateBuilder } from "@/features/prescription/builder/validate";
+import { LibraryPicker } from "./LibraryPicker";
+import { SessionItems } from "./SessionItems";
 import { SessionTabs } from "./SessionTabs";
 import { ValidationPanel } from "./ValidationPanel";
 
@@ -218,9 +220,13 @@ function Builder({ view }: { view: MesocycleView }) {
                   Remover sessão
                 </Button>
               </fieldset>
-              <p className="text-sm text-text-muted">
-                {activeSession.items.length} exercício(s) nesta sessão.
-              </p>
+              <SessionItems
+                dispatch={dispatch}
+                editable={editable}
+                errorOf={errorOf}
+                session={activeSession}
+                sessionIndex={activeIndex}
+              />
             </div>
           ) : (
             <EmptyState
@@ -230,6 +236,14 @@ function Builder({ view }: { view: MesocycleView }) {
           )}
         </section>
         <aside className="grid gap-4">
+          {editable && activeSession ? (
+            <LibraryPicker
+              disabled={!editable}
+              onPick={(exercise) =>
+                dispatch({ type: "addItem", sessionKey: activeSession.key, exercise })
+              }
+            />
+          ) : null}
           <ValidationPanel issues={issues} />
           {editable ? (
             <Button disabled={save.isPending} onClick={() => void saveDraft(state)}>

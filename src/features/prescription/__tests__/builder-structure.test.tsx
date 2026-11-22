@@ -18,15 +18,31 @@ const routes = [
 ];
 
 const requests = (method: string) =>
-  vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === method);
+  api.mock.calls.filter(([, init]) => init?.method === method);
 const bodyOf = (call: unknown[] | undefined) =>
   JSON.parse(String((call?.[1] as RequestInit | undefined)?.body)) as Record<
     string,
     unknown
   >;
 
+/** A busca da biblioteca responde vazia; o resto vai para o mock de cada teste. */
+const api = vi.fn<typeof fetch>();
+
 beforeEach(() => {
-  vi.stubGlobal("fetch", vi.fn());
+  api.mockReset();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      new URL(String(input)).pathname.endsWith("/exercises")
+        ? Promise.resolve(
+            jsonResponse({
+              data: [],
+              page: { limit: 12, nextCursor: null, hasMore: false },
+            }),
+          )
+        : api(input, init),
+    ),
+  );
   startSession(fakeAccessToken(), "Marina Duarte");
 });
 
@@ -38,7 +54,7 @@ afterEach(() => {
 describe("construtor: estrutura", () => {
   it("cria a ficha pelo nome e abre o construtor", async () => {
     const user = userEvent.setup();
-    vi.mocked(fetch).mockImplementation((_input, init) =>
+    api.mockImplementation((_input, init) =>
       Promise.resolve(
         init?.method === "POST"
           ? jsonResponse({ data: view() }, 201)
@@ -73,7 +89,7 @@ describe("construtor: estrutura", () => {
 
   it("monta 3 sessões, renomeia e salva o rascunho com a versão lida", async () => {
     const user = userEvent.setup();
-    vi.mocked(fetch).mockImplementation((_input, init) =>
+    api.mockImplementation((_input, init) =>
       Promise.resolve(
         jsonResponse({ data: init?.method === "PUT" ? view({ version: 4 }) : view() }),
       ),
@@ -113,7 +129,7 @@ describe("construtor: estrutura", () => {
 
   it("erro 422 da API aparece no campo", async () => {
     const user = userEvent.setup();
-    vi.mocked(fetch).mockImplementation((_input, init) =>
+    api.mockImplementation((_input, init) =>
       Promise.resolve(
         init?.method === "PUT"
           ? jsonResponse(
@@ -145,9 +161,7 @@ describe("construtor: estrutura", () => {
   });
 
   it("ficha ativa é somente leitura", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      jsonResponse({ data: view({ status: "ACTIVE" }) }),
-    );
+    api.mockResolvedValue(jsonResponse({ data: view({ status: "ACTIVE" }) }));
     renderWithProviders(routes, [`/fichas/${MESOCYCLE_ID}`]);
 
     expect(await screen.findByText(/somente leitura/)).toBeInTheDocument();
