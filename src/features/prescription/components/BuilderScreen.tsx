@@ -21,6 +21,7 @@ import {
 } from "@/features/prescription/builder/state";
 import { validateBuilder } from "@/features/prescription/builder/validate";
 import { LibraryPicker } from "./LibraryPicker";
+import { MoveButtons } from "./MoveButtons";
 import { SessionItems } from "./SessionItems";
 import { SessionTabs } from "./SessionTabs";
 import { ValidationPanel } from "./ValidationPanel";
@@ -63,6 +64,7 @@ function Builder({ view }: { view: MesocycleView }) {
   const save = useSaveMesocycle(view.id);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
+  const [sessionAnnouncement, setSessionAnnouncement] = useState("");
   const issues = useMemo(() => validateBuilder(state), [state]);
   const editable = view.status === "DRAFT";
   // Sessão removida ou nenhuma escolhida: a primeira fica ativa.
@@ -211,14 +213,28 @@ function Builder({ view }: { view: MesocycleView }) {
                   placeholder="Ex.: Peito e tríceps"
                   value={activeSession.subtitle}
                 />
-                <Button
-                  onClick={() =>
-                    dispatch({ type: "removeSession", sessionKey: activeSession.key })
-                  }
-                  variant="danger"
-                >
-                  Remover sessão
-                </Button>
+                <div className="flex gap-2">
+                  <MoveButtons
+                    count={state.sessions.length}
+                    direction="horizontal"
+                    index={activeIndex}
+                    label={activeSession.name || "a sessão"}
+                    onMove={(from, to) => {
+                      dispatch({ type: "moveSession", from, to });
+                      setSessionAnnouncement(
+                        `${activeSession.name || "Sessão"} movida para a posição ${to + 1} de ${state.sessions.length}.`,
+                      );
+                    }}
+                  />
+                  <Button
+                    onClick={() =>
+                      dispatch({ type: "removeSession", sessionKey: activeSession.key })
+                    }
+                    variant="danger"
+                  >
+                    Remover sessão
+                  </Button>
+                </div>
               </fieldset>
               <SessionItems
                 dispatch={dispatch}
@@ -234,6 +250,9 @@ function Builder({ view }: { view: MesocycleView }) {
               title="Nenhuma sessão"
             />
           )}
+          <p aria-live="polite" className="sr-only" role="status">
+            {sessionAnnouncement}
+          </p>
         </section>
         <aside className="grid gap-4">
           {editable && activeSession ? (

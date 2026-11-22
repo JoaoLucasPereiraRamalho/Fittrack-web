@@ -212,6 +212,8 @@ export type BuilderAction =
       itemKey: string;
       groupType: GroupType | null;
     }
+  | { type: "moveItem"; sessionKey: string; from: number; to: number }
+  | { type: "moveSession"; from: number; to: number }
   | { type: "set"; field: "name" | "focus" | "startsOn" | "weeks"; value: string }
   | { type: "addSession" }
   | { type: "removeSession"; sessionKey: string }
@@ -275,6 +277,15 @@ export function builderReducer(
           ),
         };
       });
+    case "moveItem":
+      return mapSession(state, action.sessionKey, (session) => ({
+        ...session,
+        items: dropLonelyGroups(
+          splitBrokenGroups(move(session.items, action.from, action.to)),
+        ),
+      }));
+    case "moveSession":
+      return { ...state, sessions: move(state.sessions, action.from, action.to) };
     case "updateSession":
       return {
         ...state,
@@ -298,4 +309,30 @@ function mapSession(
       session.key === sessionKey ? update(session) : session,
     ),
   };
+}
+
+/** Move um elemento de `from` para `to` (índices fora da lista não mudam nada). */
+export function move<T>(list: T[], from: number, to: number): T[] {
+  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length)
+    return list;
+  const next = [...list];
+  const [moved] = next.splice(from, 1);
+  if (moved !== undefined) next.splice(to, 0, moved);
+  return next;
+}
+
+/** Bloco que ficou separado por um item de fora deixa de ser bloco (a API exige itens juntos). */
+function splitBrokenGroups(items: ItemDraft[]): ItemDraft[] {
+  const broken = new Set<string>();
+  const lastIndex = new Map<string, number>();
+  items.forEach((item, index) => {
+    const key = item.group?.key;
+    if (!key) return;
+    const last = lastIndex.get(key);
+    if (last !== undefined && last !== index - 1) broken.add(key);
+    lastIndex.set(key, index);
+  });
+  return items.map((item) =>
+    item.group && broken.has(item.group.key) ? { ...item, group: null } : item,
+  );
 }
