@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, Ref } from "react";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   buttonRef?: Ref<HTMLButtonElement>;
-  variant?: "primary" | "secondary" | "ghost";
+  variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "md" | "lg";
 };
 
@@ -10,6 +10,8 @@ const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary: "bg-primary text-primary-contrast hover:bg-primary-hover",
   secondary: "border border-border bg-surface text-text hover:bg-soft",
   ghost: "text-text hover:bg-soft",
+  // Ação destrutiva (encerrar, excluir): legível nos dois temas, sem depender de texto branco.
+  danger: "border border-error bg-error-bg text-error hover:bg-surface",
 };
 
 const sizes: Record<NonNullable<ButtonProps["size"]>, string> = {

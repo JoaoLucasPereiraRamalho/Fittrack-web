@@ -21,6 +21,8 @@ const student = (
   status: "ACTIVE",
   lastAccessAt: null,
   linkedSince: "2026-08-03T12:00:00Z",
+  linkStatus: "ACTIVE",
+  linkEndedAt: null,
   ...overrides,
 });
 
@@ -146,5 +148,25 @@ describe("tabela de alunos", () => {
     expect(formatRelativeDay("2026-11-21T08:00:00", now)).toBe("Hoje");
     expect(formatRelativeDay("2026-11-20T08:00:00", now)).toBe("Ontem");
     expect(formatRelativeDay("2026-11-15T08:00:00", now)).toBe("há 6 dias");
+  });
+
+  it("vínculo encerrado aparece em inativos, sem abrir o perfil", async () => {
+    vi.mocked(fetch).mockImplementation(() =>
+      Promise.resolve(
+        page([
+          student("s9", "Fernanda Rocha", {
+            status: "INACTIVE",
+            linkStatus: "ENDED",
+            linkEndedAt: "2026-11-15T12:00:00Z",
+          }),
+        ]),
+      ),
+    );
+    renderWithProviders(routes, ["/alunos?status=INACTIVE"]);
+
+    const table = await screen.findByRole("table");
+    expect(within(table).getByText("Encerrado")).toBeInTheDocument();
+    expect(within(table).getByText(/Vínculo encerrado em/)).toBeInTheDocument();
+    expect(within(table).queryByRole("link")).not.toBeInTheDocument();
   });
 });

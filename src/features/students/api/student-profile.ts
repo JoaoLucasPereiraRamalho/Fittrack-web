@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import {
   bodyMeasurementsListForTrainer,
+  linksRemove,
   studentProfileCreateNote,
   studentProfileDeleteNote,
   studentProfileListNotes,
@@ -124,4 +125,13 @@ export function useNoteMutations(id: string) {
       onSuccess: invalidate,
     }),
   };
+}
+
+/** Encerra o vínculo (DELETE /students/{id}/link); o histórico fica (RN02). */
+export function useEndLink(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => linksRemove(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: studentKeys.all }),
+  });
 }

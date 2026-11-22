@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { endSession, startSession } from "@/api/session";
-import { StudentProfileScreen } from "@/features/students";
+import { StudentProfileScreen, StudentsScreen } from "@/features/students";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { fakeAccessToken, jsonResponse } from "@/test/tokens";
 
@@ -95,6 +95,9 @@ function api(overrides: { summary?: () => Response } = {}) {
       return Promise.resolve(jsonResponse({ data: note }, 201));
     }
     if (path.endsWith("/notes")) return Promise.resolve(page(notes));
+    if (path.endsWith("/link") && init?.method === "DELETE") {
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
     return Promise.resolve(
       jsonResponse({ error: { code: "NOT_FOUND", message: "x" } }, 404),
     );
@@ -108,6 +111,7 @@ const calls = (suffix: string) =>
 
 const routes = [
   { path: "/alunos/:alunoId", element: <StudentProfileScreen studentId={ID} /> },
+  { path: "/alunos", element: <StudentsScreen /> },
 ];
 
 beforeEach(() => {
@@ -196,5 +200,37 @@ describe("perfil do aluno", () => {
     renderWithProviders(routes, [`/alunos/${ID}`]);
 
     expect(await screen.findByText("Aluno não encontrado")).toBeInTheDocument();
+  });
+
+  it("encerrar acompanhamento: confirma, chama a API e volta à lista com aviso", async () => {
+    const user = userEvent.setup();
+    api();
+    const { router } = renderWithProviders(routes, [`/alunos/${ID}`]);
+    await screen.findByRole("heading", { name: "Carlos Eduardo" });
+
+    await user.click(screen.getByRole("button", { name: "Encerrar acompanhamento" }));
+    const dialog = screen.getByRole("dialog", { name: "Encerrar acompanhamento" });
+    expect(
+      within(dialog).getByText(/O histórico de treinos e suas anotações são mantidos/),
+    ).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(calls("/link")).toHaveLength(0);
+
+    await user.click(screen.getByRole("button", { name: "Encerrar acompanhamento" }));
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Encerrar acompanhamento",
+      }),
+    );
+
+    await waitFor(() => expect(router.state.location.pathname).toBe("/alunos"));
+    expect(calls("/link")[0]?.[1]?.method).toBe("DELETE");
+    expect(
+      await screen.findByText(
+        "Acompanhamento de Carlos Eduardo encerrado. O histórico fica em “Inativos”.",
+      ),
+    ).toBeInTheDocument();
   });
 });

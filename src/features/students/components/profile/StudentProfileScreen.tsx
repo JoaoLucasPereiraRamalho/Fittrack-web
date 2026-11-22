@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { Button } from "@/components/ui/Button";
 import { ApiError } from "@/api/errors";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { ErrorState } from "@/components/layout/ErrorState";
@@ -9,6 +11,7 @@ import {
   type StudentSummary,
 } from "@/features/students/api/student-profile";
 import { AnamnesisTab } from "./AnamnesisTab";
+import { EndLinkDialog } from "./EndLinkDialog";
 import { MeasurementsTab } from "./MeasurementsTab";
 import { NotesTab } from "./NotesTab";
 import { OverviewTab } from "./OverviewTab";
@@ -34,6 +37,7 @@ export function StudentProfileScreen({ studentId }: { studentId: string }) {
   const raw = params.get("aba");
   const tab: ProfileTab = isProfileTab(raw) ? raw : "visao";
   const summary = useStudentSummary(studentId);
+  const [ending, setEnding] = useState(false);
 
   const changeTab = (next: ProfileTab) =>
     setParams(
@@ -79,7 +83,12 @@ export function StudentProfileScreen({ studentId }: { studentId: string }) {
         <span className="text-text-secondary">{summary.data.name}</span>
       </nav>
       <section className="mb-6 rounded-lg border border-border bg-surface p-6 pb-0 shadow-sm">
-        <ProfileHeader summary={summary.data} />
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <ProfileHeader summary={summary.data} />
+          <Button onClick={() => setEnding(true)} variant="secondary">
+            Encerrar acompanhamento
+          </Button>
+        </div>
         <div className="mt-6">
           <ProfileTabs active={tab} onChange={changeTab} />
         </div>
@@ -102,6 +111,13 @@ export function StudentProfileScreen({ studentId }: { studentId: string }) {
           />
         ) : null}
       </div>
+      {ending ? (
+        <EndLinkDialog
+          onClose={() => setEnding(false)}
+          studentId={studentId}
+          studentName={summary.data.name}
+        />
+      ) : null}
     </>
   );
 }

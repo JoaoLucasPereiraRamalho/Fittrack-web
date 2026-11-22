@@ -6,7 +6,7 @@ import { ErrorState } from "@/components/layout/ErrorState";
 import { LoadingState } from "@/components/layout/LoadingState";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { formatRelativeDay } from "@/lib/format-date";
+import { formatDate, formatRelativeDay } from "@/lib/format-date";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import {
   useStudents,
@@ -145,9 +145,13 @@ export function StudentsTable() {
             <tbody>
               {items.map((student) => (
                 <tr
-                  className="cursor-pointer border-b border-border last:border-0 hover:bg-soft"
+                  className={`border-b border-border last:border-0 ${student.linkStatus === "ACTIVE" ? "cursor-pointer hover:bg-soft" : ""}`}
                   key={student.id}
-                  onClick={() => void navigate(`/alunos/${student.id}`)}
+                  onClick={
+                    student.linkStatus === "ACTIVE"
+                      ? () => void navigate(`/alunos/${student.id}`)
+                      : undefined
+                  }
                 >
                   <td className="px-6 py-4">
                     <span className="flex items-center gap-3">
@@ -157,33 +161,45 @@ export function StudentsTable() {
                       >
                         {initials(student.name)}
                       </span>
-                      <Link
-                        className="font-bold text-text hover:underline"
-                        onClick={(event) => event.stopPropagation()}
-                        to={`/alunos/${student.id}`}
-                      >
-                        {student.name}
-                      </Link>
+                      {student.linkStatus === "ACTIVE" ? (
+                        <Link
+                          className="font-bold text-text hover:underline"
+                          onClick={(event) => event.stopPropagation()}
+                          to={`/alunos/${student.id}`}
+                        >
+                          {student.name}
+                        </Link>
+                      ) : (
+                        <span className="font-bold text-text-secondary">
+                          {student.name}
+                        </span>
+                      )}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-text">{student.goal ?? "—"}</td>
                   <td className="px-6 py-4 text-text">
-                    {student.lastAccessAt
-                      ? formatRelativeDay(student.lastAccessAt)
-                      : "Nunca entrou"}
+                    {student.linkEndedAt
+                      ? `Vínculo encerrado em ${formatDate(student.linkEndedAt)}`
+                      : student.lastAccessAt
+                        ? formatRelativeDay(student.lastAccessAt)
+                        : "Nunca entrou"}
                   </td>
                   <td className="px-6 py-4">
                     <span
                       className={`rounded-full px-3 py-1 text-xs font-semibold ${student.status === "ACTIVE" ? "bg-success-bg text-success" : "bg-soft text-text-muted"}`}
                     >
-                      {student.status === "ACTIVE" ? "Ativo" : "Inativo"}
+                      {student.linkStatus === "ENDED"
+                        ? "Encerrado"
+                        : student.status === "ACTIVE"
+                          ? "Ativo"
+                          : "Inativo"}
                     </span>
                   </td>
                   <td
                     aria-hidden="true"
                     className="px-6 py-4 text-right text-text-muted"
                   >
-                    ›
+                    {student.linkStatus === "ACTIVE" ? "›" : ""}
                   </td>
                 </tr>
               ))}
