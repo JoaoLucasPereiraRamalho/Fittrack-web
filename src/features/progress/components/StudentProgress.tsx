@@ -10,10 +10,12 @@ import {
   type ProgressPeriod,
 } from "@/features/progress/api/progress";
 import { formatKg } from "@/features/progress/format";
+import { OneRmCards, OneRmSummary } from "./OneRmSummary";
 
 const METRICS = [
   { value: "VOLUME", label: "Volume semanal" },
   { value: "LOAD", label: "Carga máxima" },
+  { value: "ONE_RM", label: "1RM estimado" },
 ] as const satisfies readonly { value: ProgressMetric; label: string }[];
 
 const PERIODS = [
@@ -119,7 +121,7 @@ export function StudentProgress({ studentId }: { studentId: string }) {
           description={
             exercises.length === 0
               ? "O aluno ainda não registrou séries."
-              : "Escolha um exercício para ver a carga máxima por semana."
+              : "Escolha um exercício para ver a evolução dele por semana."
           }
           title="Qual exercício?"
         />
@@ -133,6 +135,12 @@ export function StudentProgress({ studentId }: { studentId: string }) {
         />
       ) : (
         <div className="grid gap-4 rounded-lg border border-border bg-surface p-6 shadow-sm">
+          {progress.data.estimatedOneRepMax ? (
+            <OneRmSummary estimate={progress.data.estimatedOneRepMax} />
+          ) : null}
+          {metric === "VOLUME" ? (
+            <OneRmCards cards={progress.data.cards.oneRm} />
+          ) : null}
           <p className="text-sm text-text-secondary">
             {progress.data.variationPercent === null
               ? "Sem período anterior para comparar."
@@ -147,7 +155,7 @@ export function StudentProgress({ studentId }: { studentId: string }) {
             title={
               metric === "VOLUME"
                 ? "Volume por semana (carga × repetições)"
-                : `Carga máxima por semana · ${exercises.find((e) => e.id === exerciseId)?.name ?? "exercício"}`
+                : `${metric === "LOAD" ? "Carga máxima" : "1RM estimado"} por semana · ${exercises.find((e) => e.id === exerciseId)?.name ?? "exercício"}`
             }
           />
           <p className="text-sm text-text-muted">

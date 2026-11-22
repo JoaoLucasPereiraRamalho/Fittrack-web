@@ -100,7 +100,7 @@ describe("gráficos de evolução", () => {
     await user.selectOptions(await screen.findByLabelText("Métrica"), "LOAD");
     expect(
       await screen.findByText(
-        "Escolha um exercício para ver a carga máxima por semana.",
+        "Escolha um exercício para ver a evolução dele por semana.",
       ),
     ).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Exercício"), BENCH);
@@ -129,6 +129,90 @@ describe("gráficos de evolução", () => {
     renderWithProviders(routes, [`/alunos/${STUDENT}`]);
     expect(
       await screen.findByText("Não foi possível carregar a evolução."),
+    ).toBeInTheDocument();
+  });
+
+  it("1RM: com base mostra o valor como estimativa e a série-base; sem base, quantos treinos faltam", async () => {
+    const user = userEvent.setup();
+    let estimate: Record<string, unknown> = {
+      valueKg: 102,
+      reason: null,
+      basedOn: { localDate: "2026-11-17", loadKg: 85, reps: 6 },
+      validExecutions: 4,
+      requiredExecutions: 3,
+      missingExecutions: 0,
+    };
+    vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/sessions/timeline")) {
+        return Promise.resolve(
+          jsonResponse({
+            data: [],
+            page: { limit: 20, nextCursor: null, hasMore: false },
+          }),
+        );
+      }
+      const metric = url.searchParams.get("metric") ?? "VOLUME";
+      return Promise.resolve(
+        jsonResponse({
+          data: {
+            ...view(metric),
+            estimatedOneRepMax: metric === "VOLUME" ? null : estimate,
+            cards: {
+              completedSessionsThisMonth: 3,
+              oneRm: [
+                {
+                  exerciseId: BENCH,
+                  exerciseName: "Supino reto",
+                  valueKg: 102,
+                  reason: null,
+                  missingExecutions: 0,
+                },
+                {
+                  exerciseId: "r",
+                  exerciseName: "Remada",
+                  valueKg: null,
+                  reason: "INSUFFICIENT_DATA",
+                  missingExecutions: 2,
+                },
+              ],
+            },
+          },
+        }),
+      );
+    });
+    renderWithProviders(routes, [`/alunos/${STUDENT}`]);
+
+    const cards = await screen.findByRole("list", {
+      name: "1RM estimado por exercício",
+    });
+    expect(within(cards).getByText("102 kg")).toBeInTheDocument();
+    expect(
+      within(cards).getByText("Sem estimativa: faltam 2 treinos"),
+    ).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText("Métrica"), "ONE_RM");
+    await user.selectOptions(screen.getByLabelText("Exercício"), BENCH);
+    expect(await screen.findByText(/1RM estimado: 102 kg/)).toHaveTextContent(
+      "(estimativa)",
+    );
+    expect(
+      screen.getByText("Pela fórmula de Epley, a partir de 85 kg × 6 em 17/11/2026."),
+    ).toBeInTheDocument();
+
+    estimate = {
+      valueKg: null,
+      reason: "INSUFFICIENT_DATA",
+      basedOn: null,
+      validExecutions: 2,
+      requiredExecutions: 3,
+      missingExecutions: 1,
+    };
+    await user.selectOptions(screen.getByLabelText("Período"), "6M");
+    expect(
+      await screen.findByText(
+        "Falta 1 treino com este exercício nas últimas 4 semanas para estimar.",
+      ),
     ).toBeInTheDocument();
   });
 });
