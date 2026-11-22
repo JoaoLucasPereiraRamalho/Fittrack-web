@@ -11,6 +11,8 @@ import {
   studentProfileListNotes,
   studentProfileSummary,
   studentProfileUpdateNote,
+  studentsListList,
+  type StudentsListList200,
   trainerHealthAnamnesisOf,
   type BodyMeasurementsListForTrainer200,
   type StudentProfileListNotes200,
@@ -22,15 +24,40 @@ export type StudentSummary = StudentProfileSummary200["data"];
 export type StudentAnamnesis = NonNullable<TrainerHealthAnamnesisOf200["data"]>;
 export type StudentMeasurement = BodyMeasurementsListForTrainer200["data"][number];
 export type TrainerNote = StudentProfileListNotes200["data"][number];
+export type StudentListItem = StudentsListList200["data"][number];
+
+export interface StudentFilters {
+  search: string;
+  status: "ACTIVE" | "INACTIVE" | null;
+  sort: "name" | "lastAccessAt";
+}
 
 export const studentKeys = {
   all: ["students"] as const,
+  list: (filters: StudentFilters) => [...studentKeys.all, "list", filters] as const,
   detail: (id: string) => [...studentKeys.all, id] as const,
   summary: (id: string) => [...studentKeys.detail(id), "summary"] as const,
   anamnesis: (id: string) => [...studentKeys.detail(id), "anamnesis"] as const,
   measurements: (id: string) => [...studentKeys.detail(id), "measurements"] as const,
   notes: (id: string) => [...studentKeys.detail(id), "notes"] as const,
 };
+
+/** GET /students: carteira do treinador, por cursor. */
+export function useStudents(filters: StudentFilters) {
+  return useInfiniteQuery({
+    queryKey: studentKeys.list(filters),
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) =>
+      studentsListList({
+        limit: 20,
+        sort: filters.sort,
+        ...(filters.search && { search: filters.search }),
+        ...(filters.status && { status: filters.status }),
+        ...(pageParam && { cursor: pageParam }),
+      }),
+    getNextPageParam: (last) => (last.page.hasMore ? last.page.nextCursor : null),
+  });
+}
 
 /** Cabeçalho e Visão geral; fica em cache ao trocar de aba. */
 export function useStudentSummary(id: string) {

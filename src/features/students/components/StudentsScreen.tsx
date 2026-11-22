@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { InviteDialog } from "@/features/students/components/InviteDialog";
 import { InvitesList } from "@/features/students/components/InvitesList";
+import { StudentsTable } from "@/features/students/components/StudentsTable";
 
-/** "Meus alunos": por enquanto, os convites. A carteira entra no FT-15. */
+/** "Meus alunos": a carteira (alunos com vínculo ativo) e, abaixo, os convites enviados. */
 export function StudentsScreen() {
   const [params, setParams] = useSearchParams();
   const inviting = params.get("convidar") === "1";
@@ -31,9 +32,10 @@ export function StudentsScreen() {
             Convidar aluno
           </Button>
         }
-        description="Convide alunos e acompanhe os convites enviados."
+        description="Alunos com vínculo ativo e os convites enviados."
         title="Meus alunos"
       />
+      <StudentsTable />
       <InvitesList />
       {inviting ? <InviteDialog onClose={() => setInviting(false)} /> : null}
     </>

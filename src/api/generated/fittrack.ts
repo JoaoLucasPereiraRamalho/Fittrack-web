@@ -1498,6 +1498,76 @@ export type PrivacyAccessLog200 = {
   page: PrivacyAccessLog200Page;
 };
 
+export type StudentsListListParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+  /** @maxLength 100 */
+  search?: string;
+  status?: StudentsListListStatus;
+  sort?: StudentsListListSort;
+};
+
+export type StudentsListListStatus = typeof StudentsListListStatus[keyof typeof StudentsListListStatus];
+
+
+export const StudentsListListStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
+export type StudentsListListSort = typeof StudentsListListSort[keyof typeof StudentsListListSort];
+
+
+export const StudentsListListSort = {
+  name: 'name',
+  lastAccessAt: 'lastAccessAt',
+} as const;
+
+/**
+ * Provisório até a Sprint 6
+ */
+export type StudentsListList200DataItemStatus = typeof StudentsListList200DataItemStatus[keyof typeof StudentsListList200DataItemStatus];
+
+
+export const StudentsListList200DataItemStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
+export type StudentsListList200DataItem = {
+  avatarUrl: string | null;
+  /** @nullable */
+  goal: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  lastAccessAt: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  linkedSince: string;
+  name: string;
+  /** Provisório até a Sprint 6 */
+  status: StudentsListList200DataItemStatus;
+};
+
+export type StudentsListList200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type StudentsListList200 = {
+  data: StudentsListList200DataItem[];
+  page: StudentsListList200Page;
+};
+
 export type StudentProfileSummary200DataAnamnesisSummary = {
   hasAnamnesis: boolean;
   painAlerts: string[];
@@ -2788,6 +2858,38 @@ export const getPrivacyAccessLogUrl = (params?: PrivacyAccessLogParams,) => {
 export const privacyAccessLog = async (params?: PrivacyAccessLogParams, options?: Parameters<typeof apiFetch>[1]): Promise<PrivacyAccessLog200> => {
 
   return apiFetch<PrivacyAccessLog200>(getPrivacyAccessLogUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentsListListUrl = (params?: StudentsListListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/students?${stringifiedParams}` : `/students`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Alunos com vínculo ativo do treinador (busca, status, ordenação)
+ */
+export const studentsListList = async (params?: StudentsListListParams, options?: Parameters<typeof apiFetch>[1]): Promise<StudentsListList200> => {
+
+  return apiFetch<StudentsListList200>(getStudentsListListUrl(params),
   {
     ...options,
     method: 'GET'
