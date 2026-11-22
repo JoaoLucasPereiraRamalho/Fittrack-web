@@ -1,5 +1,5 @@
-import { useMemo, useReducer, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useEffectEvent, useMemo, useReducer, useState } from "react";
+import { Link, useBlocker } from "react-router";
 import { ApiError } from "@/api/errors";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { ErrorState } from "@/components/layout/ErrorState";
@@ -12,6 +12,7 @@ import {
   useSaveMesocycle,
   type MesocycleView,
 } from "@/features/prescription/api/mesocycles";
+import { ApiError as SaveError } from "@/api/errors";
 import { fieldErrorsOf, saveMessage } from "@/features/prescription/builder/api-errors";
 import {
   builderReducer,
@@ -53,11 +54,33 @@ export function BuilderScreen({ mesocycleId }: { mesocycleId: string }) {
       />
     );
   }
-  return <Builder key={mesocycle.data.id} view={mesocycle.data} />;
+  return (
+    <Builder
+      key={mesocycle.data.id}
+      onReload={async () => (await mesocycle.refetch()).data ?? null}
+      view={mesocycle.data}
+    />
+  );
 }
 
-function Builder({ view }: { view: MesocycleView }) {
+/** Pausa na digitação antes de salvar sozinho. */
+export const AUTOSAVE_DELAY_MS = 1500;
+
+const timeOf = (date: Date) =>
+  new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(date);
+
+function Builder({
+  view,
+  onReload,
+}: {
+  view: MesocycleView;
+  onReload: () => Promise<MesocycleView | null>;
+}) {
   const [state, dispatch] = useReducer(builderReducer, view, fromView);
+  // O que está no servidor: comparar com o estado diz se há alteração não salva.
+  const [savedState, setSavedState] = useState(state);
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [conflict, setConflict] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(
     state.sessions[0]?.key ?? null,
   );
@@ -76,20 +99,83 @@ function Builder({ view }: { view: MesocycleView }) {
     serverErrors[field] ??
     issues.find((issue) => issue.field === field && !issue.activationOnly)?.message;
 
-  async function saveDraft(current: BuilderState) {
-    setMessage(null);
+  const dirty = state !== savedState;
+  const blocking = issues.some((issue) => !issue.activationOnly);
+
+  async function saveDraft(current: BuilderState, manual = false) {
+    if (manual) setMessage(null);
     if (validateBuilder(current).some((issue) => !issue.activationOnly)) {
-      setMessage("Corrija os campos destacados antes de salvar.");
+      if (manual) setMessage("Corrija os campos destacados antes de salvar.");
       return;
     }
+    if (save.isPending) return;
     try {
       await save.mutateAsync(toBody(current, view.version));
+      setSavedState(current);
+      setSavedAt(new Date());
       setServerErrors({});
+      setMessage(null);
     } catch (error) {
+      if (error instanceof SaveError && error.code === "VERSION_CONFLICT")
+        setConflict(true);
       setServerErrors(fieldErrorsOf(error));
       setMessage(saveMessage(error));
     }
   }
+
+  // Salvamento automático: depois de uma pausa sem mudanças, se a ficha é válida para rascunho.
+  // Se um salvamento estava em andamento, esta regra roda de novo quando ele termina.
+  const autosave = useEffectEvent(() => void saveDraft(state));
+  useEffect(() => {
+    if (!editable || conflict || !dirty || blocking || save.isPending) return;
+    const timer = setTimeout(autosave, AUTOSAVE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [state, editable, conflict, dirty, blocking, save.isPending]);
+
+  // Fechar ou recarregar a aba com alteração pendente pede confirmação do navegador.
+  useEffect(() => {
+    if (!dirty && !save.isPending) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, save.isPending]);
+
+  // Sair pelo menu do app com alteração pendente também pede confirmação.
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      (dirty || save.isPending) && currentLocation.pathname !== nextLocation.pathname,
+  );
+
+  async function reload() {
+    const fresh = await onReload();
+    if (!fresh) return;
+    const next = fromView(fresh);
+    dispatch({ type: "load", state: next });
+    setSavedState(next);
+    setConflict(false);
+    setServerErrors({});
+    setMessage(null);
+  }
+
+  const saveStatus = !editable
+    ? null
+    : save.isPending
+      ? { text: "Salvando…", className: "bg-soft text-text-secondary" }
+      : conflict
+        ? { text: "Não salvo: conflito", className: "bg-error-bg text-error" }
+        : dirty
+          ? blocking
+            ? {
+                text: "Alterações não salvas (corrija os campos)",
+                className: "bg-warning-bg text-warning",
+              }
+            : { text: "Alterações não salvas", className: "bg-warning-bg text-warning" }
+          : savedAt
+            ? {
+                text: `Salvo automaticamente às ${timeOf(savedAt)}`,
+                className: "bg-success-bg text-success",
+              }
+            : { text: "Tudo salvo", className: "bg-success-bg text-success" };
 
   return (
     <div className="grid gap-6">
@@ -112,12 +198,55 @@ function Builder({ view }: { view: MesocycleView }) {
             {STATUS[view.status].label}
           </span>
         </div>
+        {saveStatus ? (
+          <p aria-live="polite" className="flex" role="status">
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${saveStatus.className}`}
+            >
+              {saveStatus.text}
+            </span>
+          </p>
+        ) : null}
+        {blocker.state === "blocked" ? (
+          <div
+            className="grid gap-3 rounded-md border border-warning bg-warning-bg p-4"
+            role="alertdialog"
+            aria-label="Alterações não salvas"
+          >
+            <p className="text-sm text-warning">
+              Há alterações que ainda não foram salvas. Sair agora descarta essas
+              alterações.
+            </p>
+            <div className="flex gap-2">
+              <Button onClick={() => blocker.reset()} variant="secondary">
+                Continuar editando
+              </Button>
+              <Button onClick={() => blocker.proceed()} variant="danger">
+                Sair sem salvar
+              </Button>
+            </div>
+          </div>
+        ) : null}
+        {conflict ? (
+          <div className="grid gap-3 rounded-md bg-error-bg p-4" role="alert">
+            <p className="text-sm text-error">
+              Esta ficha foi alterada em outra aba ou por outra pessoa. Para não
+              sobrescrever, o salvamento automático parou. Recarregue para ver a versão
+              mais nova (as alterações desta tela serão descartadas).
+            </p>
+            <div>
+              <Button onClick={() => void reload()} variant="secondary">
+                Recarregar a ficha
+              </Button>
+            </div>
+          </div>
+        ) : null}
         {!editable ? (
           <Notice>
             Esta ficha não é mais um rascunho: aqui ela é somente leitura.
           </Notice>
         ) : null}
-        {message ? (
+        {message && !conflict ? (
           <Notice role="alert" tone="error">
             {message}
           </Notice>
@@ -265,8 +394,12 @@ function Builder({ view }: { view: MesocycleView }) {
           ) : null}
           <ValidationPanel issues={issues} />
           {editable ? (
-            <Button disabled={save.isPending} onClick={() => void saveDraft(state)}>
-              {save.isPending ? "Salvando…" : "Salvar rascunho"}
+            <Button
+              disabled={save.isPending || conflict}
+              onClick={() => void saveDraft(state, true)}
+              variant="secondary"
+            >
+              Salvar agora
             </Button>
           ) : null}
         </aside>

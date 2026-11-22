@@ -102,7 +102,7 @@ describe("construtor: reordenar", () => {
     await user.click(
       await screen.findByRole("button", { name: "Mover Supino reto para baixo" }),
     );
-    await user.click(screen.getByRole("button", { name: "Salvar rascunho" }));
+    await user.click(screen.getByRole("button", { name: "Salvar agora" }));
 
     await waitFor(() =>
       expect(

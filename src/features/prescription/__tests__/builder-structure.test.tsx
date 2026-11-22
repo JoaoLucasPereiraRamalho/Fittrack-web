@@ -111,7 +111,7 @@ describe("construtor: estrutura", () => {
     );
     expect(screen.getByText("Treino B sem exercícios.")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Salvar rascunho" }));
+    await user.click(screen.getByRole("button", { name: "Salvar agora" }));
 
     await waitFor(() => expect(requests("PUT")).toHaveLength(1));
     const body = bodyOf(requests("PUT")[0]);
@@ -154,7 +154,7 @@ describe("construtor: estrutura", () => {
     );
     renderWithProviders(routes, [`/fichas/${MESOCYCLE_ID}`]);
 
-    await user.click(await screen.findByRole("button", { name: "Salvar rascunho" }));
+    await user.click(await screen.findByRole("button", { name: "Salvar agora" }));
 
     expect(await screen.findByText("Nome longo demais.")).toBeInTheDocument();
     expect(screen.getByText("Revise os campos destacados.")).toBeInTheDocument();
@@ -166,7 +166,7 @@ describe("construtor: estrutura", () => {
 
     expect(await screen.findByText(/somente leitura/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Salvar rascunho" }),
+      screen.queryByRole("button", { name: "Salvar agora" }),
     ).not.toBeInTheDocument();
     expect(screen.getByLabelText("Nome da ficha")).toBeDisabled();
   });

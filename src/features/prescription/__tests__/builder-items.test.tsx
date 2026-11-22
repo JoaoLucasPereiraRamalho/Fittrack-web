@@ -96,7 +96,7 @@ describe("construtor: exercícios e parâmetros", () => {
       "BISET",
     );
 
-    await user.click(screen.getByRole("button", { name: "Salvar rascunho" }));
+    await user.click(screen.getByRole("button", { name: "Salvar agora" }));
     await waitFor(() => expect(putBodies()).toHaveLength(1));
 
     const items = putBodies()[0]!.sessions[0]!.items;
@@ -129,7 +129,7 @@ describe("construtor: exercícios e parâmetros", () => {
       screen.getAllByText("O máximo não pode ser menor que o mínimo."),
     ).toHaveLength(2);
     expect(screen.getByLabelText("Rep. máx.")).toHaveAttribute("aria-invalid", "true");
-    await user.click(screen.getByRole("button", { name: "Salvar rascunho" }));
+    await user.click(screen.getByRole("button", { name: "Salvar agora" }));
     expect(
       screen.getByText("Corrija os campos destacados antes de salvar."),
     ).toBeInTheDocument();
@@ -159,7 +159,7 @@ describe("construtor: exercícios e parâmetros", () => {
     );
     renderWithProviders(routes, [`/fichas/${MESOCYCLE_ID}`]);
 
-    await user.click(await screen.findByRole("button", { name: "Salvar rascunho" }));
+    await user.click(await screen.findByRole("button", { name: "Salvar agora" }));
 
     expect(
       await screen.findByText("Exercício não encontrado na sua biblioteca."),
