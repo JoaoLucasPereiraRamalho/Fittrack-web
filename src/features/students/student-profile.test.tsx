@@ -160,7 +160,7 @@ describe("perfil do aluno", () => {
     expect(calls(`/students/${ID}`)).toHaveLength(1);
   });
 
-  it("setas do teclado trocam de aba; Treinos e Evolução ficam vazias por enquanto", async () => {
+  it("setas do teclado trocam de aba; Treinos oferece nova ficha", async () => {
     const user = userEvent.setup();
     api();
     renderWithProviders(routes, [`/alunos/${ID}?aba=medidas`]);
@@ -174,7 +174,11 @@ describe("perfil do aluno", () => {
       "true",
     );
     expect(screen.getByRole("tab", { name: "Treinos" })).toHaveFocus();
-    expect(screen.getByText("Treinos em breve")).toBeInTheDocument();
+    expect(screen.getByText("Fichas de treino")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Nova ficha" })).toHaveAttribute(
+      "href",
+      `/alunos/${ID}/fichas/nova`,
+    );
   });
 
   it("anotações: cria e aparece na lista", async () => {

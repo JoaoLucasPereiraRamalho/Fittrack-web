@@ -61,6 +61,18 @@ export const appRoutes: RouteObject[] = [
         }),
       },
       {
+        path: "/alunos/:alunoId/fichas/nova",
+        lazy: async () => ({
+          Component: (await import("@/routes/NewMesocyclePage")).default,
+        }),
+      },
+      {
+        path: "/fichas/:fichaId",
+        lazy: async () => ({
+          Component: (await import("@/routes/MesocycleBuilderPage")).default,
+        }),
+      },
+      {
         path: "/biblioteca",
         lazy: async () => ({
           Component: (await import("@/routes/LibraryPage")).default,

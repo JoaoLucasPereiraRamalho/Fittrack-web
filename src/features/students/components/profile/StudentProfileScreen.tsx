@@ -100,9 +100,16 @@ export function StudentProfileScreen({ studentId }: { studentId: string }) {
         {tab === "anotacoes" ? <NotesTab studentId={studentId} /> : null}
         {tab === "treinos" ? (
           <EmptyState
-            description="As fichas de treino do aluno aparecem aqui quando a prescrição estiver disponível."
-            title="Treinos em breve"
-          />
+            description="Monte a ficha do aluno no construtor: sessões, exercícios e parâmetros."
+            title="Fichas de treino"
+          >
+            <Link
+              className="mt-4 inline-flex min-h-12 items-center rounded-md bg-primary px-5 font-semibold text-primary-contrast hover:bg-primary-hover"
+              to={`/alunos/${studentId}/fichas/nova`}
+            >
+              Nova ficha
+            </Link>
+          </EmptyState>
         ) : null}
         {tab === "evolucao" ? (
           <EmptyState

@@ -1498,6 +1498,623 @@ export type PrivacyAccessLog200 = {
   page: PrivacyAccessLog200Page;
 };
 
+export type MesocyclesListParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId?: string;
+  status?: MesocyclesListStatus;
+};
+
+export type MesocyclesListStatus = typeof MesocyclesListStatus[keyof typeof MesocyclesListStatus];
+
+
+export const MesocyclesListStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type MesocyclesList200DataItemStatus = typeof MesocyclesList200DataItemStatus[keyof typeof MesocyclesList200DataItemStatus];
+
+
+export const MesocyclesList200DataItemStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type MesocyclesList200DataItem = {
+  activatedAt: string | null;
+  archivedAt: string | null;
+  clonedFromId: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  endsOn: string | null;
+  /** @nullable */
+  focus: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  itemCount: number;
+  name: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  ownerId: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sessionCount: number;
+  startsOn: string | null;
+  status: MesocyclesList200DataItemStatus;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  /**
+     * Envie de volta no PUT (controle otimista)
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+};
+
+export type MesocyclesList200 = {
+  data: MesocyclesList200DataItem[];
+};
+
+export type MesocyclesCreateBodySessionsItemItemsItemGroupType = typeof MesocyclesCreateBodySessionsItemItemsItemGroupType[keyof typeof MesocyclesCreateBodySessionsItemItemsItemGroupType];
+
+
+export const MesocyclesCreateBodySessionsItemItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type MesocyclesCreateBodySessionsItemItemsItemGroup = {
+  /**
+     * @minLength 1
+     * @maxLength 20
+     */
+  key: string;
+  type: MesocyclesCreateBodySessionsItemItemsItemGroupType;
+} | null;
+
+export type MesocyclesCreateBodySessionsItemItemsItem = {
+  cadence?: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  group?: MesocyclesCreateBodySessionsItemItemsItemGroup;
+  note?: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds?: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+export type MesocyclesCreateBodySessionsItem = {
+  /** @maxItems 100 */
+  items?: MesocyclesCreateBodySessionsItemItemsItem[];
+  /** @maxLength 200 */
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  subtitle?: string | null;
+};
+
+export type MesocyclesCreateBody = {
+  endsOn?: string | null;
+  focus?: string | null;
+  /** @maxLength 500 */
+  name: string;
+  /** @maxItems 20 */
+  sessions?: MesocyclesCreateBodySessionsItem[];
+  startsOn?: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId?: string;
+};
+
+export type MesocyclesCreate201DataSessionsItemItemsItemExerciseEquipment = {
+  key: string;
+  label: string;
+};
+
+export type MesocyclesCreate201DataSessionsItemItemsItemExerciseMuscleGroup = {
+  key: string;
+  label: string;
+};
+
+export type MesocyclesCreate201DataSessionsItemItemsItemExercise = {
+  equipment: MesocyclesCreate201DataSessionsItemItemsItemExerciseEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: MesocyclesCreate201DataSessionsItemItemsItemExerciseMuscleGroup;
+  name: string;
+  thumbnailUrl: string | null;
+} | null;
+
+export type MesocyclesCreate201DataSessionsItemItemsItemGroupType = typeof MesocyclesCreate201DataSessionsItemItemsItemGroupType[keyof typeof MesocyclesCreate201DataSessionsItemItemsItemGroupType];
+
+
+export const MesocyclesCreate201DataSessionsItemItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type MesocyclesCreate201DataSessionsItemItemsItemGroup = {
+  key: string;
+  type: MesocyclesCreate201DataSessionsItemItemsItemGroupType;
+} | null;
+
+export type MesocyclesCreate201DataSessionsItemItemsItem = {
+  /** @nullable */
+  cadence: string | null;
+  exercise: MesocyclesCreate201DataSessionsItemItemsItemExercise;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  group: MesocyclesCreate201DataSessionsItemItemsItemGroup;
+  /** @nullable */
+  note: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedItemId: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+export type MesocyclesCreate201DataSessionsItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  estimatedMinutes: number;
+  items: MesocyclesCreate201DataSessionsItemItemsItem[];
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  /** @nullable */
+  subtitle: string | null;
+};
+
+export type MesocyclesCreate201DataStatus = typeof MesocyclesCreate201DataStatus[keyof typeof MesocyclesCreate201DataStatus];
+
+
+export const MesocyclesCreate201DataStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type MesocyclesCreate201Data = {
+  activatedAt: string | null;
+  archivedAt: string | null;
+  clonedFromId: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  endsOn: string | null;
+  /** @nullable */
+  focus: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  ownerId: string;
+  sessions: MesocyclesCreate201DataSessionsItem[];
+  startsOn: string | null;
+  status: MesocyclesCreate201DataStatus;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  /**
+     * Envie de volta no PUT (controle otimista)
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+};
+
+export type MesocyclesCreate201 = {
+  data: MesocyclesCreate201Data;
+};
+
+export type MesocyclesDetail200DataSessionsItemItemsItemExerciseEquipment = {
+  key: string;
+  label: string;
+};
+
+export type MesocyclesDetail200DataSessionsItemItemsItemExerciseMuscleGroup = {
+  key: string;
+  label: string;
+};
+
+export type MesocyclesDetail200DataSessionsItemItemsItemExercise = {
+  equipment: MesocyclesDetail200DataSessionsItemItemsItemExerciseEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: MesocyclesDetail200DataSessionsItemItemsItemExerciseMuscleGroup;
+  name: string;
+  thumbnailUrl: string | null;
+} | null;
+
+export type MesocyclesDetail200DataSessionsItemItemsItemGroupType = typeof MesocyclesDetail200DataSessionsItemItemsItemGroupType[keyof typeof MesocyclesDetail200DataSessionsItemItemsItemGroupType];
+
+
+export const MesocyclesDetail200DataSessionsItemItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type MesocyclesDetail200DataSessionsItemItemsItemGroup = {
+  key: string;
+  type: MesocyclesDetail200DataSessionsItemItemsItemGroupType;
+} | null;
+
+export type MesocyclesDetail200DataSessionsItemItemsItem = {
+  /** @nullable */
+  cadence: string | null;
+  exercise: MesocyclesDetail200DataSessionsItemItemsItemExercise;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  group: MesocyclesDetail200DataSessionsItemItemsItemGroup;
+  /** @nullable */
+  note: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedItemId: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+export type MesocyclesDetail200DataSessionsItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  estimatedMinutes: number;
+  items: MesocyclesDetail200DataSessionsItemItemsItem[];
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  /** @nullable */
+  subtitle: string | null;
+};
+
+export type MesocyclesDetail200DataStatus = typeof MesocyclesDetail200DataStatus[keyof typeof MesocyclesDetail200DataStatus];
+
+
+export const MesocyclesDetail200DataStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type MesocyclesDetail200Data = {
+  activatedAt: string | null;
+  archivedAt: string | null;
+  clonedFromId: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  endsOn: string | null;
+  /** @nullable */
+  focus: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  ownerId: string;
+  sessions: MesocyclesDetail200DataSessionsItem[];
+  startsOn: string | null;
+  status: MesocyclesDetail200DataStatus;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  /**
+     * Envie de volta no PUT (controle otimista)
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+};
+
+export type MesocyclesDetail200 = {
+  data: MesocyclesDetail200Data;
+};
+
+export type MesocyclesUpdateBodySessionsItemItemsItemGroupType = typeof MesocyclesUpdateBodySessionsItemItemsItemGroupType[keyof typeof MesocyclesUpdateBodySessionsItemItemsItemGroupType];
+
+
+export const MesocyclesUpdateBodySessionsItemItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type MesocyclesUpdateBodySessionsItemItemsItemGroup = {
+  /**
+     * @minLength 1
+     * @maxLength 20
+     */
+  key: string;
+  type: MesocyclesUpdateBodySessionsItemItemsItemGroupType;
+} | null;
+
+export type MesocyclesUpdateBodySessionsItemItemsItem = {
+  cadence?: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  group?: MesocyclesUpdateBodySessionsItemItemsItemGroup;
+  note?: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds?: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+export type MesocyclesUpdateBodySessionsItem = {
+  /** @maxItems 100 */
+  items?: MesocyclesUpdateBodySessionsItemItemsItem[];
+  /** @maxLength 200 */
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  subtitle?: string | null;
+};
+
+export type MesocyclesUpdateBody = {
+  endsOn?: string | null;
+  focus?: string | null;
+  /** @maxLength 500 */
+  name: string;
+  /** @maxItems 20 */
+  sessions?: MesocyclesUpdateBodySessionsItem[];
+  startsOn?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  version: number;
+};
+
+export type MesocyclesUpdate200DataSessionsItemItemsItemExerciseEquipment = {
+  key: string;
+  label: string;
+};
+
+export type MesocyclesUpdate200DataSessionsItemItemsItemExerciseMuscleGroup = {
+  key: string;
+  label: string;
+};
+
+export type MesocyclesUpdate200DataSessionsItemItemsItemExercise = {
+  equipment: MesocyclesUpdate200DataSessionsItemItemsItemExerciseEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: MesocyclesUpdate200DataSessionsItemItemsItemExerciseMuscleGroup;
+  name: string;
+  thumbnailUrl: string | null;
+} | null;
+
+export type MesocyclesUpdate200DataSessionsItemItemsItemGroupType = typeof MesocyclesUpdate200DataSessionsItemItemsItemGroupType[keyof typeof MesocyclesUpdate200DataSessionsItemItemsItemGroupType];
+
+
+export const MesocyclesUpdate200DataSessionsItemItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type MesocyclesUpdate200DataSessionsItemItemsItemGroup = {
+  key: string;
+  type: MesocyclesUpdate200DataSessionsItemItemsItemGroupType;
+} | null;
+
+export type MesocyclesUpdate200DataSessionsItemItemsItem = {
+  /** @nullable */
+  cadence: string | null;
+  exercise: MesocyclesUpdate200DataSessionsItemItemsItemExercise;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  group: MesocyclesUpdate200DataSessionsItemItemsItemGroup;
+  /** @nullable */
+  note: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedItemId: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+export type MesocyclesUpdate200DataSessionsItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  estimatedMinutes: number;
+  items: MesocyclesUpdate200DataSessionsItemItemsItem[];
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  /** @nullable */
+  subtitle: string | null;
+};
+
+export type MesocyclesUpdate200DataStatus = typeof MesocyclesUpdate200DataStatus[keyof typeof MesocyclesUpdate200DataStatus];
+
+
+export const MesocyclesUpdate200DataStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type MesocyclesUpdate200Data = {
+  activatedAt: string | null;
+  archivedAt: string | null;
+  clonedFromId: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  endsOn: string | null;
+  /** @nullable */
+  focus: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  ownerId: string;
+  sessions: MesocyclesUpdate200DataSessionsItem[];
+  startsOn: string | null;
+  status: MesocyclesUpdate200DataStatus;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  /**
+     * Envie de volta no PUT (controle otimista)
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+};
+
+export type MesocyclesUpdate200 = {
+  data: MesocyclesUpdate200Data;
+};
+
 export type StudentsListListParams = {
   /**
    * @minimum 1
@@ -2877,6 +3494,134 @@ export const privacyAccessLog = async (params?: PrivacyAccessLogParams, options?
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export const getMesocyclesListUrl = (params?: MesocyclesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/mesocycles?${stringifiedParams}` : `/mesocycles`
+}
+
+/**
+ * @summary Fichas do aluno (todas as versões), mais novas primeiro
+ */
+export const mesocyclesList = async (params?: MesocyclesListParams, options?: Parameters<typeof apiFetch>[1]): Promise<MesocyclesList200> => {
+
+  return apiFetch<MesocyclesList200>(getMesocyclesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getMesocyclesCreateUrl = () => {
+
+
+
+
+  return `/mesocycles`
+}
+
+/**
+ * @summary Cria uma ficha em rascunho (pode estar incompleta)
+ */
+export const mesocyclesCreate = async (mesocyclesCreateBody: MesocyclesCreateBody, options?: Parameters<typeof apiFetch>[1]): Promise<MesocyclesCreate201> => {
+
+  return apiFetch<MesocyclesCreate201>(getMesocyclesCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(mesocyclesCreateBody)
+  }
+);}
+
+
+
+export const getMesocyclesRemoveUrl = (mesocycleId: string,) => {
+
+
+
+
+  return `/mesocycles/${mesocycleId}`
+}
+
+/**
+ * @summary Exclui um rascunho
+ */
+export const mesocyclesRemove = async (mesocycleId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getMesocyclesRemoveUrl(mesocycleId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getMesocyclesDetailUrl = (mesocycleId: string,) => {
+
+
+
+
+  return `/mesocycles/${mesocycleId}`
+}
+
+/**
+ * @summary Ficha completa (somente leitura se não for rascunho)
+ */
+export const mesocyclesDetail = async (mesocycleId: string, options?: Parameters<typeof apiFetch>[1]): Promise<MesocyclesDetail200> => {
+
+  return apiFetch<MesocyclesDetail200>(getMesocyclesDetailUrl(mesocycleId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getMesocyclesUpdateUrl = (mesocycleId: string,) => {
+
+
+
+
+  return `/mesocycles/${mesocycleId}`
+}
+
+/**
+ * @summary Substitui o conteúdo do rascunho (salvamento automático)
+ */
+export const mesocyclesUpdate = async (mesocycleId: string,
+    mesocyclesUpdateBody: MesocyclesUpdateBody, options?: Parameters<typeof apiFetch>[1]): Promise<MesocyclesUpdate200> => {
+
+  return apiFetch<MesocyclesUpdate200>(getMesocyclesUpdateUrl(mesocycleId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(mesocyclesUpdateBody)
   }
 );}
 
