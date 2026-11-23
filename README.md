@@ -51,6 +51,10 @@ Configuração inicial (uma vez):
 
 O bypass de desenvolvimento fica sempre desligado no build de homologação.
 
+## Guias de uso
+
+Guias curtos para quem começa: [treinador](docs/guias/primeiros-passos-treinador.md) e [aluno](docs/guias/primeiros-passos-aluno.md). Roteiros do beta em `docs/beta/`.
+
 ## Produção
 
 Projeto separado no Cloudflare Pages (o de homologação não é reaproveitado), com o domínio do painel e HTTPS do próprio Pages. A publicação é manual: em Actions > **Deploy production**, informe a tag da release; o ambiente `production` do GitHub pede a aprovação de quem está em Required reviewers, e só então o workflow roda os testes, gera o build com `VITE_API_URL` de produção e publica no branch de produção do projeto (`main`).
