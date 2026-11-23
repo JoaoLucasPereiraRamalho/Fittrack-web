@@ -1521,6 +1521,200 @@ export type AccountDeletionSchedule202 = {
   data: AccountDeletionSchedule202Data;
 };
 
+export type ProfileGet200DataLinkTrainer = {
+  cref: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  specialties: string[];
+};
+
+/**
+ * Vínculo ativo do aluno; null para treinador e aluno autônomo
+ */
+export type ProfileGet200DataLink = {
+  status: 'ACTIVE';
+  trainer: ProfileGet200DataLinkTrainer;
+} | null;
+
+export type ProfileGet200DataLoadUnit = typeof ProfileGet200DataLoadUnit[keyof typeof ProfileGet200DataLoadUnit];
+
+
+export const ProfileGet200DataLoadUnit = {
+  KG: 'KG',
+  LBS: 'LBS',
+} as const;
+
+export type ProfileGet200DataRole = typeof ProfileGet200DataRole[keyof typeof ProfileGet200DataRole];
+
+
+export const ProfileGet200DataRole = {
+  TRAINER: 'TRAINER',
+  STUDENT: 'STUDENT',
+} as const;
+
+export type ProfileGet200DataStudentProfileLevel = typeof ProfileGet200DataStudentProfileLevel[keyof typeof ProfileGet200DataStudentProfileLevel] | null;
+
+
+export const ProfileGet200DataStudentProfileLevel = {
+  BEGINNER: 'BEGINNER',
+  INTERMEDIATE: 'INTERMEDIATE',
+  ADVANCED: 'ADVANCED',
+} as const;
+
+/**
+ * null para treinador
+ */
+export type ProfileGet200DataStudentProfile = {
+  birthDate: string | null;
+  /** @nullable */
+  goal: string | null;
+  heightCm: number | null;
+  level: ProfileGet200DataStudentProfileLevel;
+} | null;
+
+/**
+ * null para aluno
+ */
+export type ProfileGet200DataTrainerProfile = {
+  cref: string;
+  /** Informativo, sem limite de alunos (RN01) */
+  plan: string;
+  specialties: string[];
+} | null;
+
+export type ProfileGet200Data = {
+  /** @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
+  email: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** Vínculo ativo do aluno; null para treinador e aluno autônomo */
+  link: ProfileGet200DataLink;
+  loadUnit: ProfileGet200DataLoadUnit;
+  name: string;
+  role: ProfileGet200DataRole;
+  /** null para treinador */
+  studentProfile: ProfileGet200DataStudentProfile;
+  timezone: string;
+  /** null para aluno */
+  trainerProfile: ProfileGet200DataTrainerProfile;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  unreadNotifications: number;
+};
+
+export type ProfileGet200 = {
+  data: ProfileGet200Data;
+};
+
+export type ProfileUpdateBodyLoadUnit = typeof ProfileUpdateBodyLoadUnit[keyof typeof ProfileUpdateBodyLoadUnit];
+
+
+export const ProfileUpdateBodyLoadUnit = {
+  KG: 'KG',
+  LBS: 'LBS',
+} as const;
+
+export type ProfileUpdateBody = {
+  loadUnit?: ProfileUpdateBodyLoadUnit;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name?: string;
+  timezone?: string;
+};
+
+export type ProfileUpdate200DataLinkTrainer = {
+  cref: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  specialties: string[];
+};
+
+/**
+ * Vínculo ativo do aluno; null para treinador e aluno autônomo
+ */
+export type ProfileUpdate200DataLink = {
+  status: 'ACTIVE';
+  trainer: ProfileUpdate200DataLinkTrainer;
+} | null;
+
+export type ProfileUpdate200DataLoadUnit = typeof ProfileUpdate200DataLoadUnit[keyof typeof ProfileUpdate200DataLoadUnit];
+
+
+export const ProfileUpdate200DataLoadUnit = {
+  KG: 'KG',
+  LBS: 'LBS',
+} as const;
+
+export type ProfileUpdate200DataRole = typeof ProfileUpdate200DataRole[keyof typeof ProfileUpdate200DataRole];
+
+
+export const ProfileUpdate200DataRole = {
+  TRAINER: 'TRAINER',
+  STUDENT: 'STUDENT',
+} as const;
+
+export type ProfileUpdate200DataStudentProfileLevel = typeof ProfileUpdate200DataStudentProfileLevel[keyof typeof ProfileUpdate200DataStudentProfileLevel] | null;
+
+
+export const ProfileUpdate200DataStudentProfileLevel = {
+  BEGINNER: 'BEGINNER',
+  INTERMEDIATE: 'INTERMEDIATE',
+  ADVANCED: 'ADVANCED',
+} as const;
+
+/**
+ * null para treinador
+ */
+export type ProfileUpdate200DataStudentProfile = {
+  birthDate: string | null;
+  /** @nullable */
+  goal: string | null;
+  heightCm: number | null;
+  level: ProfileUpdate200DataStudentProfileLevel;
+} | null;
+
+/**
+ * null para aluno
+ */
+export type ProfileUpdate200DataTrainerProfile = {
+  cref: string;
+  /** Informativo, sem limite de alunos (RN01) */
+  plan: string;
+  specialties: string[];
+} | null;
+
+export type ProfileUpdate200Data = {
+  /** @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
+  email: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** Vínculo ativo do aluno; null para treinador e aluno autônomo */
+  link: ProfileUpdate200DataLink;
+  loadUnit: ProfileUpdate200DataLoadUnit;
+  name: string;
+  role: ProfileUpdate200DataRole;
+  /** null para treinador */
+  studentProfile: ProfileUpdate200DataStudentProfile;
+  timezone: string;
+  /** null para aluno */
+  trainerProfile: ProfileUpdate200DataTrainerProfile;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  unreadNotifications: number;
+};
+
+export type ProfileUpdate200 = {
+  data: ProfileUpdate200Data;
+};
+
 export type AnamnesisCurrent200DataExperienceLevel = typeof AnamnesisCurrent200DataExperienceLevel[keyof typeof AnamnesisCurrent200DataExperienceLevel] | null;
 
 
@@ -7453,6 +7647,54 @@ export const accountDeletionSchedule = async (accountDeletionScheduleBody: Accou
     method: 'DELETE',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(accountDeletionScheduleBody)
+  }
+);}
+
+
+
+export const getProfileGetUrl = () => {
+
+
+
+
+  return `/me`
+}
+
+/**
+ * @summary Usuário atual com perfil e estado do vínculo
+ */
+export const profileGet = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ProfileGet200> => {
+
+  return apiFetch<ProfileGet200>(getProfileGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getProfileUpdateUrl = () => {
+
+
+
+
+  return `/me`
+}
+
+/**
+ * @summary Atualiza nome, fuso e unidade de carga (só o que vier)
+ */
+export const profileUpdate = async (profileUpdateBody: ProfileUpdateBody, options?: Parameters<typeof apiFetch>[1]): Promise<ProfileUpdate200> => {
+
+  return apiFetch<ProfileUpdate200>(getProfileUpdateUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(profileUpdateBody)
   }
 );}
 

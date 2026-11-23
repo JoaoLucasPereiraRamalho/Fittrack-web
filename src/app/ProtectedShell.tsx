@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import { useSession } from "@/api/session";
+import { useSessionProfile } from "@/api/use-session-profile";
 import { AppShell } from "@/components/layout/AppShell";
 import { RequireAuth } from "@/components/layout/RequireAuth";
 import { useLogout } from "@/features/auth";
@@ -8,6 +9,7 @@ import { ConsentGate, DeletionBanner, FeedbackButton } from "@/features/settings
 /** Liga a sessão em memória ao layout autenticado (componentes de layout não leem a API). */
 export function ProtectedShell() {
   const session = useSession();
+  useSessionProfile();
   const logout = useLogout();
   const navigate = useNavigate();
 

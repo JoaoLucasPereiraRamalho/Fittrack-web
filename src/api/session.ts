@@ -5,7 +5,7 @@ import { readAccessTokenClaims } from "@/lib/jwt";
 
 export type SessionStatus = "unknown" | "anonymous" | "authenticated";
 
-/** Quem está logado. O nome só é conhecido depois do login (TODO(contrato): GET /me). */
+/** Quem está logado. O nome vem do login ou, depois de recarregar, de GET /me (useSessionProfile). */
 export interface SessionUser {
   id: string;
   role: "TRAINER" | "STUDENT";
@@ -57,6 +57,12 @@ export function startSession(token: string, name?: string | null): void {
     status: "authenticated",
     user: { id: claims.sub, role: claims.role, name: name ?? keepName },
   });
+}
+
+/** Completa o nome quando ele chega depois do token, se a sessão ainda for do mesmo usuário. */
+export function setSessionName(userId: string, name: string): void {
+  if (state.status !== "authenticated" || state.user?.id !== userId) return;
+  emit({ ...state, user: { ...state.user, name } });
 }
 
 export function endSession(): void {
