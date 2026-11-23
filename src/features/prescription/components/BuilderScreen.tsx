@@ -211,7 +211,7 @@ function Builder({
       <header className="grid gap-4">
         <nav aria-label="Trilha" className="text-sm">
           <Link
-            className="text-primary hover:underline"
+            className="text-primary underline underline-offset-2 hover:no-underline"
             to={`/alunos/${view.studentId}?aba=treinos`}
           >
             Voltar ao aluno

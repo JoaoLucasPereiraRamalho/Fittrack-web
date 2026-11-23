@@ -8,7 +8,7 @@ interface NoticeProps {
 }
 
 const tones = {
-  info: "bg-primary-soft text-ink-2",
+  info: "bg-primary-soft text-text",
   success: "bg-success-bg text-success",
   error: "bg-error-bg text-error",
 };

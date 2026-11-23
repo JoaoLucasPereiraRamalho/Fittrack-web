@@ -88,7 +88,10 @@ export function StudentProfileScreen({
   return (
     <>
       <nav aria-label="Trilha" className="mb-6 text-sm">
-        <Link className="text-primary hover:underline" to="/alunos">
+        <Link
+          className="text-primary underline underline-offset-2 hover:no-underline"
+          to="/alunos"
+        >
           Meus alunos
         </Link>
         <span aria-hidden="true" className="mx-2 text-text-muted">

@@ -156,7 +156,7 @@ function NoteItem({
           <p className="whitespace-pre-line text-text">{note.content}</p>
           <div className="flex gap-4 text-sm font-semibold">
             <button
-              className="text-primary hover:underline"
+              className="text-primary underline underline-offset-2 hover:no-underline"
               onClick={() => setEditing(true)}
               type="button"
             >

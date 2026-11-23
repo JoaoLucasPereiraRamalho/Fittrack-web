@@ -34,7 +34,7 @@ export async function registerStudentByInvite(
 ) {
   const inviteToken = input.inviteUrl.split("/convite/")[1];
   expect(inviteToken, "link do convite sem token").toBeTruthy();
-  await dataOf(
+  const data = await dataOf<{ userId: string }>(
     await request.post(`${apiUrl}/auth/register/student`, {
       data: {
         name: input.name,
@@ -46,6 +46,75 @@ export async function registerStudentByInvite(
       },
     }),
   );
+  return data.userId;
+}
+
+/**
+ * Treinador com um aluno vinculado e uma ficha ativa, tudo pela API: o ponto de partida das
+ * telas que precisam de dados (auditoria de acessibilidade).
+ */
+export async function trainerWithActiveStudent(
+  request: APIRequestContext,
+  input: { trainerEmail: string; studentEmail: string; studentName: string },
+) {
+  await dataOf(
+    await request.post(`${apiUrl}/auth/register/trainer`, {
+      data: {
+        name: "Carla Treinadora",
+        email: input.trainerEmail,
+        password: PASSWORD,
+        timezone: "America/Sao_Paulo",
+        cref: "123456-G/SP",
+        acceptedTerms: true,
+      },
+    }),
+  );
+  const trainerToken = await login(request, input.trainerEmail);
+  const headers = { Authorization: `Bearer ${trainerToken}` };
+  const invite = await dataOf<{ url: string }>(
+    await request.post(`${apiUrl}/invites`, { headers, data: {} }),
+  );
+  const studentId = await registerStudentByInvite(request, {
+    name: input.studentName,
+    email: input.studentEmail,
+    inviteUrl: invite.url,
+  });
+  const exercises = await dataOf<{ id: string }[]>(
+    await request.get(`${apiUrl}/exercises`, { headers, params: { search: "Supino" } }),
+  );
+  expect(exercises.length, "seed sem supino").toBeGreaterThan(0);
+  const createMesocycle = async (name: string) =>
+    dataOf<{ id: string }>(
+      await request.post(`${apiUrl}/mesocycles`, {
+        headers: { ...headers, "Idempotency-Key": randomUUID() },
+        data: {
+          studentId,
+          name,
+          sessions: [
+            {
+              name: "Treino A",
+              order: 1,
+              items: [
+                {
+                  exerciseId: exercises[0]!.id,
+                  order: 1,
+                  sets: 3,
+                  repsMin: 8,
+                  repsMax: 12,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    );
+  const active = await createMesocycle("Hipertrofia ABC");
+  await dataOf(
+    await request.post(`${apiUrl}/mesocycles/${active.id}/activate`, { headers }),
+  );
+  const draft = await createMesocycle("Próximo bloco");
+  await pushFinishedWorkout(request, await login(request, input.studentEmail));
+  return { studentId, draftId: draft.id };
 }
 
 interface ActiveMesocycle {

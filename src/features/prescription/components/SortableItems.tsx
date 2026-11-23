@@ -76,6 +76,8 @@ export function SortableList({
     <DndContext
       accessibility={{
         announcements,
+        // Fora da lista: a região de anúncios e a instrução não podem ser filhas do <ol>.
+        container: document.body,
         screenReaderInstructions: {
           draggable:
             "Para mover, aperte Espaço, use as setas para cima e para baixo e aperte Espaço de novo para soltar. Esc cancela.",

@@ -28,7 +28,7 @@ export function VersionHistory({ mesocycleId }: { mesocycleId: string }) {
               </span>
             ) : (
               <Link
-                className="text-primary hover:underline"
+                className="text-primary underline underline-offset-2 hover:no-underline"
                 to={`/fichas/${version.id}`}
               >
                 v{version.versionNumber} · {version.name}

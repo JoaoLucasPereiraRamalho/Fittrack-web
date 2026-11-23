@@ -93,7 +93,7 @@ export function ExerciseDetailPanel({
         )}
       </section>
       {detail.badgeKey ? (
-        <p className="flex items-center gap-2 rounded-md bg-primary-soft px-4 py-2 text-sm font-semibold text-ink-2">
+        <p className="flex items-center gap-2 rounded-md bg-primary-soft px-4 py-2 text-sm font-semibold text-text">
           <Icon name="trophy" size={16} />
           Elegível a badge de força
         </p>

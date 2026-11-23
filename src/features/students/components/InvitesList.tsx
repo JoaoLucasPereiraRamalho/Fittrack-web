@@ -7,7 +7,7 @@ import { formatShortDate } from "@/lib/format-date";
 import { useInvites, type InviteStatus } from "@/features/students/api/invites";
 
 const STATUS: Record<InviteStatus, { label: string; className: string }> = {
-  PENDING: { label: "Pendente", className: "bg-primary-soft text-ink-2" },
+  PENDING: { label: "Pendente", className: "bg-primary-soft text-text" },
   USED: { label: "Aceito", className: "bg-success-bg text-success" },
   EXPIRED: { label: "Expirado", className: "bg-warning-bg text-warning" },
   REVOKED: { label: "Revogado", className: "bg-soft text-text-muted" },

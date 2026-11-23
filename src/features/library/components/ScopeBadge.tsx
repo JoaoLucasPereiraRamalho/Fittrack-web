@@ -5,7 +5,7 @@ export function ScopeBadge({ scope }: { scope: "BASE" | "CUSTOM" }) {
       Base
     </span>
   ) : (
-    <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-ink-2">
+    <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-text">
       Meu
     </span>
   );

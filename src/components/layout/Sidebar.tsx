@@ -50,7 +50,7 @@ export function Sidebar({ isOpen, onNavigate, userName = null }: SidebarProps) {
             <li key={to}>
               <NavLink
                 className={({ isActive }) =>
-                  `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium ${isActive ? "bg-primary text-on-ink" : "hover:bg-ink-2 hover:text-on-ink"}`
+                  `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium ${isActive ? "bg-primary text-primary-contrast" : "hover:bg-ink-2 hover:text-on-ink"}`
                 }
                 end={end}
                 onClick={onNavigate}
@@ -68,7 +68,7 @@ export function Sidebar({ isOpen, onNavigate, userName = null }: SidebarProps) {
         <div className="mt-6 flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="grid size-10 place-items-center rounded-full bg-primary-soft text-sm font-bold text-ink-2"
+            className="grid size-10 place-items-center rounded-full bg-primary-soft text-sm font-bold text-text"
           >
             {initials(userName)}
           </span>

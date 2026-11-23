@@ -91,6 +91,10 @@ montar e ativar uma ficha e ver a evolução depois do primeiro treino. Rodam co
 verdade, com banco limpo, migrações e seed aplicados; o lado do aluno (cadastro pelo convite e
 treino sincronizado) é feito direto pela API.
 
+`e2e/accessibility.e2e.ts` audita com axe (regras WCAG 2.1 A e AA) login, carteira, perfil do
+aluno, construtor, evolução e mensagens, nos temas claro e escuro. Violação séria ou crítica
+quebra o teste; o resultado completo de cada tela fica anexado ao relatório do Playwright.
+
 1. Suba a API do `fittrack-api` com `WEB_APP_URL=http://localhost:4173` (o CORS só aceita a
    origem do painel), depois de `pnpm prisma migrate deploy` e `pnpm db:seed`.
 2. Instale o navegador uma vez: `pnpm exec playwright install chromium`.
