@@ -3,7 +3,7 @@ import { useSession } from "@/api/session";
 import { AppShell } from "@/components/layout/AppShell";
 import { RequireAuth } from "@/components/layout/RequireAuth";
 import { useLogout } from "@/features/auth";
-import { ConsentGate } from "@/features/settings";
+import { ConsentGate, DeletionBanner } from "@/features/settings";
 
 /** Liga a sessão em memória ao layout autenticado (componentes de layout não leem a API). */
 export function ProtectedShell() {
@@ -19,6 +19,7 @@ export function ProtectedShell() {
   return (
     <RequireAuth status={session.status}>
       <ConsentGate enabled={session.status === "authenticated"} onLogout={leave}>
+        <DeletionBanner enabled={session.status === "authenticated"} />
         <AppShell
           isLoggingOut={logout.isPending}
           onLogout={leave}

@@ -1422,6 +1422,28 @@ export type InviteLookupResolve200 = {
   data: InviteLookupResolve200Data;
 };
 
+export type AccountDeletionScheduleBody = {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  password: string;
+};
+
+export type AccountDeletionSchedule202Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  requestedAt: string;
+  /**
+     * Quando os dados são apagados; até lá, entrar e cancelar desfaz o pedido
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  scheduledFor: string;
+} | null;
+
+export type AccountDeletionSchedule202 = {
+  data: AccountDeletionSchedule202Data;
+};
+
 export type AnamnesisCurrent200DataExperienceLevel = typeof AnamnesisCurrent200DataExperienceLevel[keyof typeof AnamnesisCurrent200DataExperienceLevel] | null;
 
 
@@ -2266,6 +2288,84 @@ export type ConsentsRevoke200Data = {
 
 export type ConsentsRevoke200 = {
   data: ConsentsRevoke200Data;
+};
+
+export type DataExportLatest200DataStatus = typeof DataExportLatest200DataStatus[keyof typeof DataExportLatest200DataStatus];
+
+
+export const DataExportLatest200DataStatus = {
+  PENDING: 'PENDING',
+  READY: 'READY',
+  EXPIRED: 'EXPIRED',
+  FAILED: 'FAILED',
+} as const;
+
+export type DataExportLatest200Data = {
+  completedAt: string | null;
+  /** URL assinada de curta duração (15 min); só com status READY */
+  downloadUrl: string | null;
+  /** Até quando o arquivo pode ser baixado */
+  expiresAt: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  requestedAt: string;
+  sizeBytes: number | null;
+  status: DataExportLatest200DataStatus;
+} | null;
+
+export type DataExportLatest200 = {
+  data: DataExportLatest200Data;
+};
+
+export type DataExportRequestBody = {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  password: string;
+};
+
+export type DataExportRequest202DataStatus = typeof DataExportRequest202DataStatus[keyof typeof DataExportRequest202DataStatus];
+
+
+export const DataExportRequest202DataStatus = {
+  PENDING: 'PENDING',
+  READY: 'READY',
+  EXPIRED: 'EXPIRED',
+  FAILED: 'FAILED',
+} as const;
+
+export type DataExportRequest202Data = {
+  completedAt: string | null;
+  /** URL assinada de curta duração (15 min); só com status READY */
+  downloadUrl: string | null;
+  /** Até quando o arquivo pode ser baixado */
+  expiresAt: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  requestedAt: string;
+  sizeBytes: number | null;
+  status: DataExportRequest202DataStatus;
+} | null;
+
+export type DataExportRequest202 = {
+  data: DataExportRequest202Data;
+};
+
+export type AccountDeletionStatus200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  requestedAt: string;
+  /**
+     * Quando os dados são apagados; até lá, entrar e cancelar desfaz o pedido
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  scheduledFor: string;
+} | null;
+
+export type AccountDeletionStatus200 = {
+  data: AccountDeletionStatus200Data;
 };
 
 export type DevicesRegisterBodyPlatform = typeof DevicesRegisterBodyPlatform[keyof typeof DevicesRegisterBodyPlatform];
@@ -7185,6 +7285,30 @@ export const invitesRevoke = async (inviteId: string, options?: Parameters<typeo
 
 
 
+export const getAccountDeletionScheduleUrl = () => {
+
+
+
+
+  return `/me`
+}
+
+/**
+ * @summary Pede a exclusão da conta (LGPD); encerra as sessões e apaga depois do prazo
+ */
+export const accountDeletionSchedule = async (accountDeletionScheduleBody: AccountDeletionScheduleBody, options?: Parameters<typeof apiFetch>[1]): Promise<AccountDeletionSchedule202> => {
+
+  return apiFetch<AccountDeletionSchedule202>(getAccountDeletionScheduleUrl(),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(accountDeletionScheduleBody)
+  }
+);}
+
+
+
 export const getAnamnesisCurrentUrl = () => {
 
 
@@ -7539,6 +7663,102 @@ export const consentsRevoke = async (type: 'TERMS_OF_USE' | 'PRIVACY_POLICY' | '
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getDataExportLatestUrl = () => {
+
+
+
+
+  return `/me/data-export`
+}
+
+/**
+ * @summary Última exportação pedida, com o link de download quando pronta
+ */
+export const dataExportLatest = async ( options?: Parameters<typeof apiFetch>[1]): Promise<DataExportLatest200> => {
+
+  return apiFetch<DataExportLatest200>(getDataExportLatestUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getDataExportRequestUrl = () => {
+
+
+
+
+  return `/me/data-export`
+}
+
+/**
+ * @summary Pede a exportação dos próprios dados (LGPD); o arquivo é montado em segundo plano
+ */
+export const dataExportRequest = async (dataExportRequestBody: DataExportRequestBody, options?: Parameters<typeof apiFetch>[1]): Promise<DataExportRequest202> => {
+
+  return apiFetch<DataExportRequest202>(getDataExportRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(dataExportRequestBody)
+  }
+);}
+
+
+
+export const getAccountDeletionCancelUrl = () => {
+
+
+
+
+  return `/me/deletion`
+}
+
+/**
+ * @summary Cancela a exclusão dentro do prazo de arrependimento
+ */
+export const accountDeletionCancel = async ( options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getAccountDeletionCancelUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getAccountDeletionStatusUrl = () => {
+
+
+
+
+  return `/me/deletion`
+}
+
+/**
+ * @summary Exclusão agendada da conta, se houver
+ */
+export const accountDeletionStatus = async ( options?: Parameters<typeof apiFetch>[1]): Promise<AccountDeletionStatus200> => {
+
+  return apiFetch<AccountDeletionStatus200>(getAccountDeletionStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
   }

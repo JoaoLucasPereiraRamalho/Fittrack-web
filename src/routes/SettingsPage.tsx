@@ -1,5 +1,9 @@
 import { PageHeader } from "@/components/layout/PageHeader";
-import { PrivacySettings } from "@/features/settings";
+import {
+  AccountDeletionSection,
+  DataExportSection,
+  PrivacySettings,
+} from "@/features/settings";
 
 export default function SettingsPage() {
   return (
@@ -8,7 +12,11 @@ export default function SettingsPage() {
         description="Gerencie as preferências da sua conta."
         title="Configurações"
       />
-      <PrivacySettings />
+      <div className="grid gap-6">
+        <PrivacySettings />
+        <DataExportSection />
+        <AccountDeletionSection />
+      </div>
     </div>
   );
 }
