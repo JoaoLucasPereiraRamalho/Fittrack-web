@@ -1,0 +1,77 @@
+name: Deploy production
+
+# Manual: escolha a tag. O ambiente "production" do GitHub exige aprovação antes de rodar; o
+# build aponta para a API de produção e vai para o projeto do Cloudflare Pages de produção.
+# Reverter é rodar de novo com a tag anterior (ou o rollback do próprio Pages; ver README).
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag a publicar (ex.: v1.2.0)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - name: Conferir que é uma tag de release
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          if ! printf '%s' "$REF" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Informe uma tag no formato v1.2.3."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Gerar o site apontando para a API de produção
+        env:
+          VITE_API_URL: ${{ vars.PRODUCTION_API_URL }}
+          VITE_DEV_BYPASS_AUTH: "false"
+          VITE_SENTRY_DSN: ${{ vars.PRODUCTION_SENTRY_DSN }}
+          VITE_SENTRY_ENVIRONMENT: production
+        run: |
+          if [ -z "$VITE_API_URL" ]; then
+            echo "::error::Defina a variável PRODUCTION_API_URL no ambiente production do repositório."
+            exit 1
+          fi
+          pnpm build
+      - name: Publicar no Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: >-
+          npx --yes wrangler@4.156.2 pages deploy dist
+          --project-name="$PAGES_PROJECT"
+          --branch=main
+          --commit-hash="$(git rev-parse HEAD)"
+      - name: Conferir que o site responde
+        env:
+          PRODUCTION_WEB_URL: ${{ vars.PRODUCTION_WEB_URL }}
+        run: |
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent --max-time 20 "${PRODUCTION_WEB_URL%/}/login" > /dev/null; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::${PRODUCTION_WEB_URL%/}/login não respondeu após a publicação."
+          exit 1

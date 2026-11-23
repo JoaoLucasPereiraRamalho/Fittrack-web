@@ -51,6 +51,28 @@ Configuração inicial (uma vez):
 
 O bypass de desenvolvimento fica sempre desligado no build de homologação.
 
+## Produção
+
+Projeto separado no Cloudflare Pages (o de homologação não é reaproveitado), com o domínio do painel e HTTPS do próprio Pages. A publicação é manual: em Actions > **Deploy production**, informe a tag da release; o ambiente `production` do GitHub pede a aprovação de quem está em Required reviewers, e só então o workflow roda os testes, gera o build com `VITE_API_URL` de produção e publica no branch de produção do projeto (`main`).
+
+Configuração inicial (uma vez):
+
+1. No Cloudflare, crie o projeto Pages de produção com upload direto e defina `main` como branch de produção; em Custom domains, ligue o domínio do painel.
+2. No GitHub, crie o ambiente `production` com Required reviewers e:
+
+   | Tipo     | Nome                       | Valor                                       |
+   | -------- | -------------------------- | ------------------------------------------- |
+   | Secret   | `CLOUDFLARE_API_TOKEN`     | Token de API do Cloudflare (Pages > Edit)   |
+   | Secret   | `CLOUDFLARE_ACCOUNT_ID`    | ID da conta do Cloudflare                   |
+   | Variable | `CLOUDFLARE_PAGES_PROJECT` | Nome do projeto Pages de produção           |
+   | Variable | `PRODUCTION_API_URL`       | URL da API de produção, incluindo `/v1`     |
+   | Variable | `PRODUCTION_WEB_URL`       | Domínio do painel, para a conferência final |
+   | Variable | `PRODUCTION_SENTRY_DSN`    | DSN do Sentry de produção (opcional)        |
+
+3. Na API de produção, `WEB_APP_URL` precisa ser esse domínio (o CORS só aceita ele).
+
+**Reversão:** rode **Deploy production** com a tag anterior, ou, sem esperar o build, use Deployments > (publicação anterior) > Rollback no projeto Pages. O painel não guarda estado próprio, então voltar a versão não exige nada no banco; só confira se a API de produção ainda atende o contrato da versão anterior (as mudanças de contrato são sempre aditivas).
+
 ## Variáveis de ambiente
 
 | Variável                  | Obrigatória | Descrição                                                                                                |
