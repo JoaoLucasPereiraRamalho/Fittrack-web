@@ -294,6 +294,8 @@ export type CatalogMuscleGroups200 = {
 };
 
 export type ConfigGet200Data = {
+  appUpdateUrlAndroid: string | null;
+  appUpdateUrlIos: string | null;
   /**
      * @maximum 9007199254740991
      * @exclusiveMinimum 0
@@ -301,6 +303,10 @@ export type ConfigGet200Data = {
   inviteExpiresInDays: number;
   /** @pattern ^\d+\.\d+\.\d+$ */
   minAppVersion: string;
+  /** @pattern ^\d+\.\d+\.\d+$ */
+  minAppVersionAndroid: string;
+  /** @pattern ^\d+\.\d+\.\d+$ */
+  minAppVersionIos: string;
   /**
      * @maximum 9007199254740991
      * @exclusiveMinimum 0
@@ -1072,6 +1078,38 @@ export type ExercisesReplaceAlternatives200 = {
   data: ExercisesReplaceAlternatives200DataItem[];
 };
 
+export type FeedbackSendBodyCategory = typeof FeedbackSendBodyCategory[keyof typeof FeedbackSendBodyCategory];
+
+
+export const FeedbackSendBodyCategory = {
+  BUG: 'BUG',
+  SUGGESTION: 'SUGGESTION',
+  QUESTION: 'QUESTION',
+  OTHER: 'OTHER',
+} as const;
+
+export type FeedbackSendBody = {
+  category: FeedbackSendBodyCategory;
+  /**
+     * @minLength 5
+     * @maxLength 2000
+     */
+  message: string;
+  /** @maxLength 120 */
+  screen?: string;
+};
+
+export type FeedbackSend201Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+
+export type FeedbackSend201 = {
+  data: FeedbackSend201Data;
+};
+
 export type FilesRequestUploadBodyPurpose = typeof FilesRequestUploadBodyPurpose[keyof typeof FilesRequestUploadBodyPurpose];
 
 
@@ -1267,6 +1305,45 @@ export type HealthCheck200Data = {
 
 export type HealthCheck200 = {
   data: HealthCheck200Data;
+};
+
+export type HealthLive200Data = {
+  status: 'ok';
+};
+
+export type HealthLive200 = {
+  data: HealthLive200Data;
+};
+
+export type HealthReady200DataChecksDatabase = typeof HealthReady200DataChecksDatabase[keyof typeof HealthReady200DataChecksDatabase];
+
+
+export const HealthReady200DataChecksDatabase = {
+  ok: 'ok',
+  down: 'down',
+} as const;
+
+export type HealthReady200DataChecks = {
+  database: HealthReady200DataChecksDatabase;
+};
+
+export type HealthReady200DataStatus = typeof HealthReady200DataStatus[keyof typeof HealthReady200DataStatus];
+
+
+export const HealthReady200DataStatus = {
+  ok: 'ok',
+  down: 'down',
+} as const;
+
+export type HealthReady200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  checkedAt: string;
+  checks: HealthReady200DataChecks;
+  status: HealthReady200DataStatus;
+};
+
+export type HealthReady200 = {
+  data: HealthReady200Data;
 };
 
 export type InvitesListParams = {
@@ -7019,6 +7096,30 @@ export const exercisesReplaceAlternatives = async (exerciseId: string,
 
 
 
+export const getFeedbackSendUrl = () => {
+
+
+
+
+  return `/feedback`
+}
+
+/**
+ * @summary Envia feedback do beta (problema, sugestão ou dúvida)
+ */
+export const feedbackSend = async (feedbackSendBody: FeedbackSendBody, options?: Parameters<typeof apiFetch>[1]): Promise<FeedbackSend201> => {
+
+  return apiFetch<FeedbackSend201>(getFeedbackSendUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(feedbackSendBody)
+  }
+);}
+
+
+
 export const getFilesRequestUploadUrl = () => {
 
 
@@ -7137,6 +7238,54 @@ export const getHealthCheckUrl = () => {
 export const healthCheck = async ( options?: Parameters<typeof apiFetch>[1]): Promise<HealthCheck200> => {
 
   return apiFetch<HealthCheck200>(getHealthCheckUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getHealthLiveUrl = () => {
+
+
+
+
+  return `/health/live`
+}
+
+/**
+ * @summary Vivacidade: o processo responde
+ */
+export const healthLive = async ( options?: Parameters<typeof apiFetch>[1]): Promise<HealthLive200> => {
+
+  return apiFetch<HealthLive200>(getHealthLiveUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getHealthReadyUrl = () => {
+
+
+
+
+  return `/health/ready`
+}
+
+/**
+ * @summary Prontidão: o serviço e o banco respondem
+ */
+export const healthReady = async ( options?: Parameters<typeof apiFetch>[1]): Promise<HealthReady200> => {
+
+  return apiFetch<HealthReady200>(getHealthReadyUrl(),
   {
     ...options,
     method: 'GET'

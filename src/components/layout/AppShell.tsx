@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Outlet } from "react-router";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
@@ -12,12 +12,15 @@ interface AppShellProps {
   user?: ShellUser | null;
   onLogout?: () => void;
   isLoggingOut?: boolean;
+  /** Ações extras na barra superior, compostas por quem monta o layout (ex.: feedback). */
+  actions?: ReactNode;
 }
 
 export function AppShell({
   user = null,
   onLogout,
   isLoggingOut = false,
+  actions,
 }: AppShellProps) {
   const [isNavigationOpen, setIsNavigationOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -72,6 +75,7 @@ export function AppShell({
       ) : null}
       <div className="min-w-0 flex-1">
         <Topbar
+          actions={actions}
           isLoggingOut={isLoggingOut}
           isNavigationOpen={isNavigationOpen}
           menuButtonRef={menuButtonRef}
