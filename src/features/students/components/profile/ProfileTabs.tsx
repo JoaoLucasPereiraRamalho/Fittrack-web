@@ -6,6 +6,7 @@ export const PROFILE_TABS = [
   { id: "medidas", label: "Medidas" },
   { id: "treinos", label: "Treinos" },
   { id: "evolucao", label: "Evolução" },
+  { id: "conquistas", label: "Conquistas" },
   { id: "anotacoes", label: "Anotações" },
 ] as const;
 

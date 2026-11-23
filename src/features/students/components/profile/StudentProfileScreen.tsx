@@ -37,12 +37,15 @@ export function StudentProfileScreen({
   studentId,
   workoutsTab,
   evolutionTab,
+  achievementsTab,
 }: {
   studentId: string;
   /** Conteúdo da aba Treinos, montado pela rota (vem de outra feature). */
   workoutsTab?: ReactNode;
   /** Conteúdo da aba Evolução, montado pela rota (feature progress). */
   evolutionTab?: ReactNode;
+  /** Conteúdo da aba Conquistas, montado pela rota (feature gamification, só leitura). */
+  achievementsTab?: ReactNode;
 }) {
   const [params, setParams] = useSearchParams();
   const raw = params.get("aba");
@@ -129,6 +132,14 @@ export function StudentProfileScreen({
               <EmptyState
                 description="Gráficos de carga e frequência chegam com o registro das sessões."
                 title="Evolução em breve"
+              />
+            ))
+          : null}
+        {tab === "conquistas"
+          ? (achievementsTab ?? (
+              <EmptyState
+                description="Sequência, semanas e badges do aluno aparecem aqui."
+                title="Conquistas"
               />
             ))
           : null}
