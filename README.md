@@ -79,9 +79,27 @@ O bypass é apenas uma conveniência de desenvolvimento: quando desativado, as r
 | `pnpm typecheck`       | Verifica os tipos TypeScript.                                             |
 | `pnpm test`            | Executa os testes unitários e de fumaça.                                  |
 | `pnpm test --coverage` | Executa testes e gera o relatório de cobertura.                           |
+| `pnpm test:e2e`        | Executa os fluxos de ponta a ponta (Playwright) contra uma API local.     |
 | `pnpm check`           | Executa lint, typecheck, testes e build em sequência.                     |
 | `pnpm format`          | Formata os arquivos com Prettier.                                         |
 | `pnpm api:generate`    | Gera o cliente tipado em `src/api/generated/` a partir do `openapi.json`. |
+
+## Testes de ponta a ponta
+
+Os fluxos críticos do treinador ficam em `e2e/` (Playwright): cadastro e login, convite de aluno,
+montar e ativar uma ficha e ver a evolução depois do primeiro treino. Rodam contra a API de
+verdade, com banco limpo, migrações e seed aplicados; o lado do aluno (cadastro pelo convite e
+treino sincronizado) é feito direto pela API.
+
+1. Suba a API do `fittrack-api` com `WEB_APP_URL=http://localhost:4173` (o CORS só aceita a
+   origem do painel), depois de `pnpm prisma migrate deploy` e `pnpm db:seed`.
+2. Instale o navegador uma vez: `pnpm exec playwright install chromium`.
+3. Rode `pnpm test:e2e`. O Playwright gera o build e serve em `http://localhost:4173`, apontando
+   para `E2E_API_URL` (padrão `http://localhost:3000/v1`).
+
+No CI, o workflow `E2E` faz o mesmo com um Postgres de serviço e a branch `master` do backend
+(ou a informada ao disparar manualmente). Em falha, o relatório do Playwright e o log da API
+ficam no job.
 
 ## Estrutura e dependências entre pastas
 
