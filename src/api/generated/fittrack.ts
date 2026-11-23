@@ -1,5 +1,5 @@
 /**
- * Cliente da FitTrack Pro API 0.1.0, a partir do openapi.json.
+ * Cliente da FitTrack Pro API 1.0.0, a partir do openapi.json.
  * Não editar: rode pnpm api:generate.
  */
 import { apiFetch } from '../http';
