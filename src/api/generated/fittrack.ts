@@ -950,6 +950,79 @@ export type FilesDownloadUrl200 = {
   data: FilesDownloadUrl200Data;
 };
 
+export type TrainerGamificationPortfolioParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+  atRisk?: TrainerGamificationPortfolioAtRisk;
+  sort?: TrainerGamificationPortfolioSort;
+};
+
+export type TrainerGamificationPortfolioAtRisk = typeof TrainerGamificationPortfolioAtRisk[keyof typeof TrainerGamificationPortfolioAtRisk];
+
+
+export const TrainerGamificationPortfolioAtRisk = {
+  true: 'true',
+  false: 'false',
+} as const;
+
+export type TrainerGamificationPortfolioSort = typeof TrainerGamificationPortfolioSort[keyof typeof TrainerGamificationPortfolioSort];
+
+
+export const TrainerGamificationPortfolioSort = {
+  currentStreak: 'currentStreak',
+  bestStreak: 'bestStreak',
+  latestBadgeAt: 'latestBadgeAt',
+} as const;
+
+export type TrainerGamificationPortfolio200DataItemLatestBadge = {
+  key: string;
+  name: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  unlockedAt: string;
+} | null;
+
+export type TrainerGamificationPortfolio200DataItemStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type TrainerGamificationPortfolio200DataItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  bestStreak: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  currentStreak: number;
+  latestBadge: TrainerGamificationPortfolio200DataItemLatestBadge;
+  streakAtRisk: boolean;
+  student: TrainerGamificationPortfolio200DataItemStudent;
+};
+
+export type TrainerGamificationPortfolio200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type TrainerGamificationPortfolio200 = {
+  data: TrainerGamificationPortfolio200DataItem[];
+  page: TrainerGamificationPortfolio200Page;
+};
+
 export type HealthCheck200DataChecksDatabase = typeof HealthCheck200DataChecksDatabase[keyof typeof HealthCheck200DataChecksDatabase];
 
 
@@ -1480,6 +1553,157 @@ export type AnamnesisSave200 = {
   data: AnamnesisSave200Data;
 };
 
+export type StudentGamificationBadgesParams = {
+  category?: StudentGamificationBadgesCategory;
+  state?: StudentGamificationBadgesState;
+};
+
+export type StudentGamificationBadgesCategory = typeof StudentGamificationBadgesCategory[keyof typeof StudentGamificationBadgesCategory];
+
+
+export const StudentGamificationBadgesCategory = {
+  CONSISTENCY: 'CONSISTENCY',
+  VOLUME: 'VOLUME',
+  STRENGTH: 'STRENGTH',
+} as const;
+
+export type StudentGamificationBadgesState = typeof StudentGamificationBadgesState[keyof typeof StudentGamificationBadgesState];
+
+
+export const StudentGamificationBadgesState = {
+  LOCKED: 'LOCKED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  UNLOCKED: 'UNLOCKED',
+} as const;
+
+export type StudentGamificationBadges200DataItemCategory = typeof StudentGamificationBadges200DataItemCategory[keyof typeof StudentGamificationBadges200DataItemCategory];
+
+
+export const StudentGamificationBadges200DataItemCategory = {
+  CONSISTENCY: 'CONSISTENCY',
+  VOLUME: 'VOLUME',
+  STRENGTH: 'STRENGTH',
+} as const;
+
+export type StudentGamificationBadges200DataItemOrigin = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  sessionId: string;
+  type: 'SESSION';
+} | {
+  type: 'WEEK';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekStart: string;
+} | null;
+
+export type StudentGamificationBadges200DataItemProgressUnit = typeof StudentGamificationBadges200DataItemProgressUnit[keyof typeof StudentGamificationBadges200DataItemProgressUnit];
+
+
+export const StudentGamificationBadges200DataItemProgressUnit = {
+  SESSIONS: 'SESSIONS',
+  WEEKS: 'WEEKS',
+  KG: 'KG',
+} as const;
+
+export type StudentGamificationBadges200DataItemProgress = {
+  current: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  percent: number;
+  target: number;
+  unit: StudentGamificationBadges200DataItemProgressUnit;
+};
+
+export type StudentGamificationBadges200DataItemState = typeof StudentGamificationBadges200DataItemState[keyof typeof StudentGamificationBadges200DataItemState];
+
+
+export const StudentGamificationBadges200DataItemState = {
+  LOCKED: 'LOCKED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  UNLOCKED: 'UNLOCKED',
+} as const;
+
+export type StudentGamificationBadges200DataItem = {
+  category: StudentGamificationBadges200DataItemCategory;
+  description: string;
+  icon: string;
+  key: string;
+  name: string;
+  origin: StudentGamificationBadges200DataItemOrigin;
+  progress: StudentGamificationBadges200DataItemProgress;
+  state: StudentGamificationBadges200DataItemState;
+  unlockedAt: string | null;
+};
+
+export type StudentGamificationBadges200 = {
+  data: StudentGamificationBadges200DataItem[];
+};
+
+export type StudentGamificationBadge200DataCategory = typeof StudentGamificationBadge200DataCategory[keyof typeof StudentGamificationBadge200DataCategory];
+
+
+export const StudentGamificationBadge200DataCategory = {
+  CONSISTENCY: 'CONSISTENCY',
+  VOLUME: 'VOLUME',
+  STRENGTH: 'STRENGTH',
+} as const;
+
+export type StudentGamificationBadge200DataOrigin = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  sessionId: string;
+  type: 'SESSION';
+} | {
+  type: 'WEEK';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekStart: string;
+} | null;
+
+export type StudentGamificationBadge200DataProgressUnit = typeof StudentGamificationBadge200DataProgressUnit[keyof typeof StudentGamificationBadge200DataProgressUnit];
+
+
+export const StudentGamificationBadge200DataProgressUnit = {
+  SESSIONS: 'SESSIONS',
+  WEEKS: 'WEEKS',
+  KG: 'KG',
+} as const;
+
+export type StudentGamificationBadge200DataProgress = {
+  current: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  percent: number;
+  target: number;
+  unit: StudentGamificationBadge200DataProgressUnit;
+};
+
+export type StudentGamificationBadge200DataState = typeof StudentGamificationBadge200DataState[keyof typeof StudentGamificationBadge200DataState];
+
+
+export const StudentGamificationBadge200DataState = {
+  LOCKED: 'LOCKED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  UNLOCKED: 'UNLOCKED',
+} as const;
+
+export type StudentGamificationBadge200Data = {
+  category: StudentGamificationBadge200DataCategory;
+  description: string;
+  icon: string;
+  key: string;
+  name: string;
+  origin: StudentGamificationBadge200DataOrigin;
+  progress: StudentGamificationBadge200DataProgress;
+  state: StudentGamificationBadge200DataState;
+  unlockedAt: string | null;
+};
+
+export type StudentGamificationBadge200 = {
+  data: StudentGamificationBadge200Data;
+};
+
 export type BodyMeasurementsListMineParams = {
   /**
    * @minimum 1
@@ -1573,6 +1797,192 @@ export type BodyMeasurementsCreate201Data = {
 
 export type BodyMeasurementsCreate201 = {
   data: BodyMeasurementsCreate201Data;
+};
+
+export type StudentGamificationOverview200DataCurrentWeek = {
+  completed: boolean;
+  /**
+     * Treinos que faltam para a meta
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  remainingDays: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  trainedDays: number;
+  /** @items.pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  trainedLocalDates: string[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekEnd: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekStart: string;
+};
+
+/**
+ * null quando todos os marcos de sequência foram conquistados
+ */
+export type StudentGamificationOverview200DataNextGoal = {
+  badgeKey: string;
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  progressPercent: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  targetWeeks: number;
+} | null;
+
+export type StudentGamificationOverview200DataRecentBadgesItem = {
+  key: string;
+  name: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  unlockedAt: string;
+};
+
+export type StudentGamificationOverview200DataTrackItemState = typeof StudentGamificationOverview200DataTrackItemState[keyof typeof StudentGamificationOverview200DataTrackItemState];
+
+
+export const StudentGamificationOverview200DataTrackItemState = {
+  COMPLETED: 'COMPLETED',
+  CURRENT: 'CURRENT',
+  FUTURE: 'FUTURE',
+} as const;
+
+export type StudentGamificationOverview200DataTrackItem = {
+  state: StudentGamificationOverview200DataTrackItemState;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  weekNumber: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekStart: string;
+};
+
+export type StudentGamificationOverview200Data = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  bestStreak: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  completedWeeks: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  currentStreak: number;
+  currentWeek: StudentGamificationOverview200DataCurrentWeek;
+  /** null quando todos os marcos de sequência foram conquistados */
+  nextGoal: StudentGamificationOverview200DataNextGoal;
+  recentBadges: StudentGamificationOverview200DataRecentBadgesItem[];
+  streakAtRisk: boolean;
+  track: StudentGamificationOverview200DataTrackItem[];
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  weeklyGoalDays: number;
+};
+
+export type StudentGamificationOverview200 = {
+  data: StudentGamificationOverview200Data;
+};
+
+export type StudentGamificationWeeksParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+};
+
+export type StudentGamificationWeeks200DataItem = {
+  closed: boolean;
+  completed: boolean;
+  completedAt: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  goalDays: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  trainedDays: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekEnd: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekStart: string;
+};
+
+export type StudentGamificationWeeks200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type StudentGamificationWeeks200 = {
+  data: StudentGamificationWeeks200DataItem[];
+  page: StudentGamificationWeeks200Page;
+};
+
+export type StudentGamificationWeek200DataDaysItemReason = typeof StudentGamificationWeek200DataDaysItemReason[keyof typeof StudentGamificationWeek200DataDaysItemReason] | null;
+
+
+export const StudentGamificationWeek200DataDaysItemReason = {
+  NO_PRESCRIBED_SETS: 'NO_PRESCRIBED_SETS',
+  LESS_THAN_50_PERCENT_SETS: 'LESS_THAN_50_PERCENT_SETS',
+  SHORTER_THAN_15_MINUTES: 'SHORTER_THAN_15_MINUTES',
+  LATE_SYNC_WINDOW_EXPIRED: 'LATE_SYNC_WINDOW_EXPIRED',
+} as const;
+
+export type StudentGamificationWeek200DataDaysItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  localDate: string;
+  reason: StudentGamificationWeek200DataDaysItemReason;
+  valid: boolean;
+};
+
+export type StudentGamificationWeek200Data = {
+  closed: boolean;
+  completed: boolean;
+  completedAt: string | null;
+  days: StudentGamificationWeek200DataDaysItem[];
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  goalDays: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  trainedDays: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekEnd: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekStart: string;
+};
+
+export type StudentGamificationWeek200 = {
+  data: StudentGamificationWeek200Data;
 };
 
 export type StudentWorkoutsActive200DataSessionsItemItemsItemExerciseEquipment = {
@@ -2233,6 +2643,24 @@ export type StudentSessionsTodayWorkout200DataActiveSession = {
   startedAt: string;
 } | null;
 
+export type StudentSessionsTodayWorkout200DataGamification = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  currentStreak: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  goalDays: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  trainedDaysThisWeek: number;
+};
+
 export type StudentSessionsTodayWorkout200DataWeekFrequencyItemWeekday = typeof StudentSessionsTodayWorkout200DataWeekFrequencyItemWeekday[keyof typeof StudentSessionsTodayWorkout200DataWeekFrequencyItemWeekday];
 
 
@@ -2358,11 +2786,7 @@ export type StudentSessionsTodayWorkout200DataWorkout = {
 
 export type StudentSessionsTodayWorkout200Data = {
   activeSession: StudentSessionsTodayWorkout200DataActiveSession;
-  /**
-     * Preenchido a partir da Sprint 7
-     * @nullable
-     */
-  gamification: null;
+  gamification: StudentSessionsTodayWorkout200DataGamification;
   greetingName: string;
   /**
      * Preenchido a partir da Sprint 6
@@ -4038,6 +4462,46 @@ export type BodyMeasurementsListForTrainer200 = {
   page: BodyMeasurementsListForTrainer200Page;
 };
 
+export type TrainerGamificationStudent200DataLatestBadgesItem = {
+  key: string;
+  name: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  unlockedAt: string;
+};
+
+export type TrainerGamificationStudent200Data = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  bestStreak: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  completedWeeks: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  currentStreak: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  goalDays: number;
+  latestBadges: TrainerGamificationStudent200DataLatestBadgesItem[];
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  trainedDaysThisWeek: number;
+};
+
+export type TrainerGamificationStudent200 = {
+  data: TrainerGamificationStudent200Data;
+};
+
 export type StudentProfileListNotesParams = {
   /**
    * @minimum 1
@@ -4293,6 +4757,24 @@ export type SyncPullChanges200DataActiveMesocycle = {
   version: number;
 } | null;
 
+export type SyncPullChanges200DataGamification = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  bestStreak: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  completedWeeks: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  currentStreak: number;
+};
+
 export type SyncPullChanges200DataLinkStatus = typeof SyncPullChanges200DataLinkStatus[keyof typeof SyncPullChanges200DataLinkStatus];
 
 
@@ -4335,11 +4817,7 @@ export type SyncPullChanges200DataSessionChangesItem = {
 
 export type SyncPullChanges200Data = {
   activeMesocycle: SyncPullChanges200DataActiveMesocycle;
-  /**
-     * Preenchido a partir da Sprint 7
-     * @nullable
-     */
-  gamification: null;
+  gamification: SyncPullChanges200DataGamification;
   hasMore: boolean;
   link: SyncPullChanges200DataLink;
   mesocycleChanged: boolean;
@@ -4404,6 +4882,16 @@ export type SyncPushMutations200DataResultsItemError = {
   message: string;
 };
 
+export type SyncPushMutations200DataResultsItemSessionSummaryNotCountedReason = typeof SyncPushMutations200DataResultsItemSessionSummaryNotCountedReason[keyof typeof SyncPushMutations200DataResultsItemSessionSummaryNotCountedReason] | null;
+
+
+export const SyncPushMutations200DataResultsItemSessionSummaryNotCountedReason = {
+  NO_PRESCRIBED_SETS: 'NO_PRESCRIBED_SETS',
+  LESS_THAN_50_PERCENT_SETS: 'LESS_THAN_50_PERCENT_SETS',
+  SHORTER_THAN_15_MINUTES: 'SHORTER_THAN_15_MINUTES',
+  LATE_SYNC_WINDOW_EXPIRED: 'LATE_SYNC_WINDOW_EXPIRED',
+} as const;
+
 export type SyncPushMutations200DataResultsItemSessionSummaryPersonalRecordsItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   exerciseId: string;
@@ -4426,7 +4914,7 @@ export type SyncPushMutations200DataResultsItemSessionSummary = {
      */
   completedSets: number;
   /**
-     * null até a gamificação avaliar a sessão
+     * null quando a gamificação não avaliou (o worker recalcula depois)
      * @nullable
      */
   countedForGamification: boolean | null;
@@ -4435,8 +4923,12 @@ export type SyncPushMutations200DataResultsItemSessionSummary = {
      * @maximum 9007199254740991
      */
   durationSeconds: number;
-  /** @nullable */
-  notCountedReason: string | null;
+  /**
+     * Sessão recebida depois da semana dela: true se ainda contou (até lateSyncWindowDays), false se ficou fora; null se chegou a tempo
+     * @nullable
+     */
+  lateAccepted: boolean | null;
+  notCountedReason: SyncPushMutations200DataResultsItemSessionSummaryNotCountedReason;
   pendingConfirmations: unknown[];
   personalRecords: SyncPushMutations200DataResultsItemSessionSummaryPersonalRecordsItem[];
   /**
@@ -5556,6 +6048,38 @@ export const filesDownloadUrl = async (fileId: string, options?: Parameters<type
 
 
 
+export const getTrainerGamificationPortfolioUrl = (params?: TrainerGamificationPortfolioParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/gamification/portfolio?${stringifiedParams}` : `/gamification/portfolio`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Carteira: sequência e último badge de cada aluno (sem ranking)
+ */
+export const trainerGamificationPortfolio = async (params?: TrainerGamificationPortfolioParams, options?: Parameters<typeof apiFetch>[1]): Promise<TrainerGamificationPortfolio200> => {
+
+  return apiFetch<TrainerGamificationPortfolio200>(getTrainerGamificationPortfolioUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getHealthCheckUrl = () => {
 
 
@@ -5768,6 +6292,63 @@ export const anamnesisSave = async (anamnesisSaveBody: AnamnesisSaveBody, option
 
 
 
+export const getStudentGamificationBadgesUrl = (params?: StudentGamificationBadgesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/me/badges?${stringifiedParams}` : `/me/badges`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Catálogo de badges com o estado e o progresso do aluno
+ */
+export const studentGamificationBadges = async (params?: StudentGamificationBadgesParams, options?: Parameters<typeof apiFetch>[1]): Promise<StudentGamificationBadges200> => {
+
+  return apiFetch<StudentGamificationBadges200>(getStudentGamificationBadgesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentGamificationBadgeUrl = (badgeKey: string,) => {
+
+
+
+
+  return `/me/badges/${badgeKey}`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Detalhe de um badge
+ */
+export const studentGamificationBadge = async (badgeKey: string, options?: Parameters<typeof apiFetch>[1]): Promise<StudentGamificationBadge200> => {
+
+  return apiFetch<StudentGamificationBadge200>(getStudentGamificationBadgeUrl(badgeKey),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getBodyMeasurementsListMineUrl = (params?: BodyMeasurementsListMineParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -5843,6 +6424,88 @@ export const bodyMeasurementsRemove = async (measurementId: string, options?: Pa
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getStudentGamificationOverviewUrl = () => {
+
+
+
+
+  return `/me/gamification`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Semana atual, meta, sequência, trilha e badges recentes
+ */
+export const studentGamificationOverview = async ( options?: Parameters<typeof apiFetch>[1]): Promise<StudentGamificationOverview200> => {
+
+  return apiFetch<StudentGamificationOverview200>(getStudentGamificationOverviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentGamificationWeeksUrl = (params?: StudentGamificationWeeksParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/me/gamification/weeks?${stringifiedParams}` : `/me/gamification/weeks`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Histórico de semanas, da mais recente para a mais antiga
+ */
+export const studentGamificationWeeks = async (params?: StudentGamificationWeeksParams, options?: Parameters<typeof apiFetch>[1]): Promise<StudentGamificationWeeks200> => {
+
+  return apiFetch<StudentGamificationWeeks200>(getStudentGamificationWeeksUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentGamificationWeekUrl = (weekStart: string,) => {
+
+
+
+
+  return `/me/gamification/weeks/${weekStart}`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Dias treinados de uma semana (weekStart é a segunda-feira)
+ */
+export const studentGamificationWeek = async (weekStart: string, options?: Parameters<typeof apiFetch>[1]): Promise<StudentGamificationWeek200> => {
+
+  return apiFetch<StudentGamificationWeek200>(getStudentGamificationWeekUrl(weekStart),
+  {
+    ...options,
+    method: 'GET'
 
 
   }
@@ -6570,6 +7233,31 @@ export const bodyMeasurementsListForTrainer = async (studentId: string,
     params?: BodyMeasurementsListForTrainerParams, options?: Parameters<typeof apiFetch>[1]): Promise<BodyMeasurementsListForTrainer200> => {
 
   return apiFetch<BodyMeasurementsListForTrainer200>(getBodyMeasurementsListForTrainerUrl(studentId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getTrainerGamificationStudentUrl = (studentId: string,) => {
+
+
+
+
+  return `/students/${studentId}/gamification`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Cartão de gamificação de um aluno do treinador
+ */
+export const trainerGamificationStudent = async (studentId: string, options?: Parameters<typeof apiFetch>[1]): Promise<TrainerGamificationStudent200> => {
+
+  return apiFetch<TrainerGamificationStudent200>(getTrainerGamificationStudentUrl(studentId),
   {
     ...options,
     method: 'GET'
