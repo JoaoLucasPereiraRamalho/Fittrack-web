@@ -305,7 +305,19 @@ describe("guarda e sessão", () => {
   it("sair encerra a sessão no servidor e na página e volta ao login", async () => {
     const user = userEvent.setup();
     startSession(fakeAccessToken(), "Marina Duarte");
-    vi.mocked(fetch).mockResolvedValue(jsonResponse(null, 204));
+    vi.mocked(fetch).mockImplementation(async (input) =>
+      String(input).endsWith("/me/consents")
+        ? jsonResponse({
+            data: {
+              termsOfUseVersion: "2026-11-01",
+              privacyPolicyVersion: "2026-11-01",
+              pending: [],
+              consents: [],
+              history: [],
+            },
+          })
+        : jsonResponse(null, 204),
+    );
     renderWithProviders(
       [
         { path: "/login", element: <h1>Entrar</h1> },
@@ -320,7 +332,9 @@ describe("guarda e sessão", () => {
     await user.click(await screen.findByRole("button", { name: "Sair" }));
 
     expect(await screen.findByRole("heading", { name: "Entrar" })).toBeInTheDocument();
-    expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toMatch(/\/auth\/logout$/);
+    expect(vi.mocked(fetch).mock.calls.map(([input]) => String(input))).toContainEqual(
+      expect.stringMatching(/\/auth\/logout$/),
+    );
     await waitFor(() => expect(getSessionState().status).toBe("anonymous"));
   });
 });

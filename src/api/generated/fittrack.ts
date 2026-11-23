@@ -2072,6 +2072,202 @@ export type BodyMeasurementsCreate201 = {
   data: BodyMeasurementsCreate201Data;
 };
 
+export type ConsentsStatus200DataConsentsItemType = typeof ConsentsStatus200DataConsentsItemType[keyof typeof ConsentsStatus200DataConsentsItemType];
+
+
+export const ConsentsStatus200DataConsentsItemType = {
+  TERMS_OF_USE: 'TERMS_OF_USE',
+  PRIVACY_POLICY: 'PRIVACY_POLICY',
+  HEALTH_DATA: 'HEALTH_DATA',
+  COMMUNICATION: 'COMMUNICATION',
+} as const;
+
+export type ConsentsStatus200DataConsentsItem = {
+  granted: boolean;
+  grantedAt: string | null;
+  type: ConsentsStatus200DataConsentsItemType;
+  /** @nullable */
+  version: string | null;
+};
+
+export type ConsentsStatus200DataHistoryItemType = typeof ConsentsStatus200DataHistoryItemType[keyof typeof ConsentsStatus200DataHistoryItemType];
+
+
+export const ConsentsStatus200DataHistoryItemType = {
+  TERMS_OF_USE: 'TERMS_OF_USE',
+  PRIVACY_POLICY: 'PRIVACY_POLICY',
+  HEALTH_DATA: 'HEALTH_DATA',
+  COMMUNICATION: 'COMMUNICATION',
+} as const;
+
+export type ConsentsStatus200DataHistoryItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  grantedAt: string;
+  revokedAt: string | null;
+  type: ConsentsStatus200DataHistoryItemType;
+  version: string;
+};
+
+export type ConsentsStatus200DataPendingItem = typeof ConsentsStatus200DataPendingItem[keyof typeof ConsentsStatus200DataPendingItem];
+
+
+export const ConsentsStatus200DataPendingItem = {
+  TERMS_OF_USE: 'TERMS_OF_USE',
+  PRIVACY_POLICY: 'PRIVACY_POLICY',
+  HEALTH_DATA: 'HEALTH_DATA',
+  COMMUNICATION: 'COMMUNICATION',
+} as const;
+
+export type ConsentsStatus200Data = {
+  consents: ConsentsStatus200DataConsentsItem[];
+  history: ConsentsStatus200DataHistoryItem[];
+  /** Termos e política sem aceite na versão vigente: o app bloqueia até aceitar */
+  pending: ConsentsStatus200DataPendingItem[];
+  privacyPolicyVersion: string;
+  termsOfUseVersion: string;
+};
+
+export type ConsentsStatus200 = {
+  data: ConsentsStatus200Data;
+};
+
+export type ConsentsGrantBodyType = typeof ConsentsGrantBodyType[keyof typeof ConsentsGrantBodyType];
+
+
+export const ConsentsGrantBodyType = {
+  TERMS_OF_USE: 'TERMS_OF_USE',
+  PRIVACY_POLICY: 'PRIVACY_POLICY',
+  HEALTH_DATA: 'HEALTH_DATA',
+  COMMUNICATION: 'COMMUNICATION',
+} as const;
+
+export type ConsentsGrantBody = {
+  type: ConsentsGrantBodyType;
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  version: string;
+};
+
+export type ConsentsGrant200DataConsentsItemType = typeof ConsentsGrant200DataConsentsItemType[keyof typeof ConsentsGrant200DataConsentsItemType];
+
+
+export const ConsentsGrant200DataConsentsItemType = {
+  TERMS_OF_USE: 'TERMS_OF_USE',
+  PRIVACY_POLICY: 'PRIVACY_POLICY',
+  HEALTH_DATA: 'HEALTH_DATA',
+  COMMUNICATION: 'COMMUNICATION',
+} as const;
+
+export type ConsentsGrant200DataConsentsItem = {
+  granted: boolean;
+  grantedAt: string | null;
+  type: ConsentsGrant200DataConsentsItemType;
+  /** @nullable */
+  version: string | null;
+};
+
+export type ConsentsGrant200DataHistoryItemType = typeof ConsentsGrant200DataHistoryItemType[keyof typeof ConsentsGrant200DataHistoryItemType];
+
+
+export const ConsentsGrant200DataHistoryItemType = {
+  TERMS_OF_USE: 'TERMS_OF_USE',
+  PRIVACY_POLICY: 'PRIVACY_POLICY',
+  HEALTH_DATA: 'HEALTH_DATA',
+  COMMUNICATION: 'COMMUNICATION',
+} as const;
+
+export type ConsentsGrant200DataHistoryItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  grantedAt: string;
+  revokedAt: string | null;
+  type: ConsentsGrant200DataHistoryItemType;
+  version: string;
+};
+
+export type ConsentsGrant200DataPendingItem = typeof ConsentsGrant200DataPendingItem[keyof typeof ConsentsGrant200DataPendingItem];
+
+
+export const ConsentsGrant200DataPendingItem = {
+  TERMS_OF_USE: 'TERMS_OF_USE',
+  PRIVACY_POLICY: 'PRIVACY_POLICY',
+  HEALTH_DATA: 'HEALTH_DATA',
+  COMMUNICATION: 'COMMUNICATION',
+} as const;
+
+export type ConsentsGrant200Data = {
+  consents: ConsentsGrant200DataConsentsItem[];
+  history: ConsentsGrant200DataHistoryItem[];
+  /** Termos e política sem aceite na versão vigente: o app bloqueia até aceitar */
+  pending: ConsentsGrant200DataPendingItem[];
+  privacyPolicyVersion: string;
+  termsOfUseVersion: string;
+};
+
+export type ConsentsGrant200 = {
+  data: ConsentsGrant200Data;
+};
+
+export type ConsentsRevoke200DataConsentsItemType = typeof ConsentsRevoke200DataConsentsItemType[keyof typeof ConsentsRevoke200DataConsentsItemType];
+
+
+export const ConsentsRevoke200DataConsentsItemType = {
+  TERMS_OF_USE: 'TERMS_OF_USE',
+  PRIVACY_POLICY: 'PRIVACY_POLICY',
+  HEALTH_DATA: 'HEALTH_DATA',
+  COMMUNICATION: 'COMMUNICATION',
+} as const;
+
+export type ConsentsRevoke200DataConsentsItem = {
+  granted: boolean;
+  grantedAt: string | null;
+  type: ConsentsRevoke200DataConsentsItemType;
+  /** @nullable */
+  version: string | null;
+};
+
+export type ConsentsRevoke200DataHistoryItemType = typeof ConsentsRevoke200DataHistoryItemType[keyof typeof ConsentsRevoke200DataHistoryItemType];
+
+
+export const ConsentsRevoke200DataHistoryItemType = {
+  TERMS_OF_USE: 'TERMS_OF_USE',
+  PRIVACY_POLICY: 'PRIVACY_POLICY',
+  HEALTH_DATA: 'HEALTH_DATA',
+  COMMUNICATION: 'COMMUNICATION',
+} as const;
+
+export type ConsentsRevoke200DataHistoryItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  grantedAt: string;
+  revokedAt: string | null;
+  type: ConsentsRevoke200DataHistoryItemType;
+  version: string;
+};
+
+export type ConsentsRevoke200DataPendingItem = typeof ConsentsRevoke200DataPendingItem[keyof typeof ConsentsRevoke200DataPendingItem];
+
+
+export const ConsentsRevoke200DataPendingItem = {
+  TERMS_OF_USE: 'TERMS_OF_USE',
+  PRIVACY_POLICY: 'PRIVACY_POLICY',
+  HEALTH_DATA: 'HEALTH_DATA',
+  COMMUNICATION: 'COMMUNICATION',
+} as const;
+
+export type ConsentsRevoke200Data = {
+  consents: ConsentsRevoke200DataConsentsItem[];
+  history: ConsentsRevoke200DataHistoryItem[];
+  /** Termos e política sem aceite na versão vigente: o app bloqueia até aceitar */
+  pending: ConsentsRevoke200DataPendingItem[];
+  privacyPolicyVersion: string;
+  termsOfUseVersion: string;
+};
+
+export type ConsentsRevoke200 = {
+  data: ConsentsRevoke200Data;
+};
+
 export type DevicesRegisterBodyPlatform = typeof DevicesRegisterBodyPlatform[keyof typeof DevicesRegisterBodyPlatform];
 
 
@@ -7268,6 +7464,78 @@ export const getBodyMeasurementsRemoveUrl = (measurementId: string,) => {
 export const bodyMeasurementsRemove = async (measurementId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
 
   return apiFetch<void>(getBodyMeasurementsRemoveUrl(measurementId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getConsentsStatusUrl = () => {
+
+
+
+
+  return `/me/consents`
+}
+
+/**
+ * @summary Consentimentos, versões vigentes e o que falta aceitar de novo
+ */
+export const consentsStatus = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ConsentsStatus200> => {
+
+  return apiFetch<ConsentsStatus200>(getConsentsStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getConsentsGrantUrl = () => {
+
+
+
+
+  return `/me/consents`
+}
+
+/**
+ * @summary Registra o aceite da versão vigente de um documento
+ */
+export const consentsGrant = async (consentsGrantBody: ConsentsGrantBody, options?: Parameters<typeof apiFetch>[1]): Promise<ConsentsGrant200> => {
+
+  return apiFetch<ConsentsGrant200>(getConsentsGrantUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(consentsGrantBody)
+  }
+);}
+
+
+
+export const getConsentsRevokeUrl = (type: 'TERMS_OF_USE' | 'PRIVACY_POLICY' | 'HEALTH_DATA' | 'COMMUNICATION',) => {
+
+
+
+
+  return `/me/consents/${type}`
+}
+
+/**
+ * @summary Retira o consentimento de dados de saúde ou de comunicação
+ */
+export const consentsRevoke = async (type: 'TERMS_OF_USE' | 'PRIVACY_POLICY' | 'HEALTH_DATA' | 'COMMUNICATION', options?: Parameters<typeof apiFetch>[1]): Promise<ConsentsRevoke200> => {
+
+  return apiFetch<ConsentsRevoke200>(getConsentsRevokeUrl(type),
   {
     ...options,
     method: 'DELETE'

@@ -106,7 +106,27 @@ export function RegisterTrainerScreen() {
               name="acceptedTerms"
               type="checkbox"
             />
-            <span>Li e aceito os Termos de uso e a Política de privacidade.</span>
+            <span>
+              Li e aceito os{" "}
+              <a
+                className="font-semibold text-primary underline underline-offset-2"
+                href="/termos"
+                rel="noreferrer noopener"
+                target="_blank"
+              >
+                Termos de uso
+              </a>{" "}
+              e a{" "}
+              <a
+                className="font-semibold text-primary underline underline-offset-2"
+                href="/privacidade"
+                rel="noreferrer noopener"
+                target="_blank"
+              >
+                Política de privacidade
+              </a>
+              .
+            </span>
           </label>
           {errors.acceptedTerms ? (
             <p className="text-sm text-error" id="terms-error" role="alert">

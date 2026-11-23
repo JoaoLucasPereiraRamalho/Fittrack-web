@@ -57,6 +57,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.goto("/login");
       await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
       await audit(page, `login-${colorScheme}`);
+      await page.goto("/termos");
+      await expect(page.getByRole("heading", { name: "Termos de uso" })).toBeVisible();
+      await audit(page, `termos-${colorScheme}`);
     });
 
     test("telas do treinador", async ({ page }) => {
@@ -82,6 +85,12 @@ for (const colorScheme of ["light", "dark"] as const) {
           "evolucao",
           `/alunos/${studentId}?aba=evolucao`,
           () => expect(page.getByRole("figure")).toBeVisible(),
+        ],
+        [
+          "configuracoes",
+          "/configuracoes",
+          () =>
+            expect(page.getByRole("heading", { name: "Privacidade" })).toBeVisible(),
         ],
         [
           "chat",

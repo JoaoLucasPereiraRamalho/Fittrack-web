@@ -31,6 +31,16 @@ export const appRoutes: RouteObject[] = [
         }),
       },
       {
+        path: "/termos",
+        lazy: async () => ({ Component: (await import("@/routes/TermsPage")).default }),
+      },
+      {
+        path: "/privacidade",
+        lazy: async () => ({
+          Component: (await import("@/routes/PrivacyPolicyPage")).default,
+        }),
+      },
+      {
         path: "*",
         lazy: async () => ({
           Component: (await import("@/routes/NotFoundPage")).default,
