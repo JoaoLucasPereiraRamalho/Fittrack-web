@@ -10,6 +10,36 @@ import { fakeAccessToken, jsonResponse } from "@/test/tokens";
 vi.mock("@/lib/error-tracking", () => ({ reportError: vi.fn() }));
 
 const CONVERSATION = "0193a900-0000-7000-8000-000000000001";
+const FILE = "0193f100-0000-7000-8000-000000000001";
+
+/** XMLHttpRequest falso: o teste decide quando o envio ao armazenamento termina. */
+class FakeXhr {
+  static last: FakeXhr | null = null;
+  upload: { onprogress: ((event: ProgressEvent) => void) | null } = {
+    onprogress: null,
+  };
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  onabort: (() => void) | null = null;
+  status = 0;
+  open() {}
+  setRequestHeader() {}
+  send() {
+    FakeXhr.last = this;
+    this.upload.onprogress?.({
+      lengthComputable: true,
+      loaded: 40,
+      total: 100,
+    } as ProgressEvent);
+  }
+  abort() {
+    this.onabort?.();
+  }
+  finish(status = 200) {
+    this.status = status;
+    this.onload?.();
+  }
+}
 const ANA = {
   id: "0193c400-0000-7000-8000-000000000001",
   name: "Ana Souza",
@@ -52,7 +82,11 @@ beforeEach(() => {
   history = [message(2), message(1)];
   sendStatus = [];
   FakeWebSocket.instances = [];
+  FakeXhr.last = null;
   vi.stubGlobal("WebSocket", FakeWebSocket);
+  vi.stubGlobal("XMLHttpRequest", FakeXhr);
+  URL.createObjectURL = vi.fn(() => "blob:previa");
+  URL.revokeObjectURL = vi.fn();
   vi.stubGlobal(
     "fetch",
     vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
@@ -62,7 +96,11 @@ beforeEach(() => {
       calls.push({ url, method, body });
       if (url.endsWith("/conversations"))
         return Promise.resolve(jsonResponse({ data: conversations }));
-      if (url.includes("/messages") && method === "GET") {
+      if (
+        url.includes("/messages") &&
+        method === "GET" &&
+        !url.includes("/attachment-url")
+      ) {
         return Promise.resolve(
           jsonResponse({
             data: history,
@@ -91,6 +129,46 @@ beforeEach(() => {
                 201,
               )
             : jsonResponse({ error: { code: "RATE_LIMITED", message: "x" } }, status),
+        );
+      }
+      if (url.endsWith("/files/uploads")) {
+        return Promise.resolve(
+          jsonResponse(
+            {
+              data: {
+                fileId: FILE,
+                uploadUrl: "https://armazenamento.teste/upload",
+                headers: { "Content-Type": "image/png" },
+                expiresAt: "2026-11-20T21:20:00Z",
+              },
+            },
+            201,
+          ),
+        );
+      }
+      if (url.endsWith("/complete")) {
+        return Promise.resolve(
+          jsonResponse({
+            data: {
+              id: FILE,
+              purpose: "CHAT_ATTACHMENT",
+              status: "READY",
+              fileName: "foto.png",
+              contentType: "image/png",
+              sizeBytes: 100,
+              createdAt: "2026-11-20T21:00:00Z",
+            },
+          }),
+        );
+      }
+      if (url.includes("/attachment-url")) {
+        return Promise.resolve(
+          jsonResponse({
+            data: {
+              url: "https://armazenamento.teste/foto",
+              expiresAt: "2026-11-20T21:10:00Z",
+            },
+          }),
         );
       }
       if (url.includes("/read")) {
@@ -218,6 +296,83 @@ describe("chat do treinador", () => {
     renderWithProviders(routes, ["/mensagens"]);
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Não conseguimos carregar as conversas.",
+    );
+  });
+
+  it("anexa imagem: prévia, progresso, pronto e a mensagem vai com o arquivo", async () => {
+    const user = userEvent.setup();
+    openConversation();
+    await screen.findByLabelText("Mensagem");
+    const image = new File([new Uint8Array(100)], "foto.png", { type: "image/png" });
+    await user.upload(screen.getByLabelText("Escolher arquivo para anexar"), image);
+
+    expect(await screen.findByAltText("Prévia de foto.png")).toBeInTheDocument();
+    const progress = await screen.findByRole("progressbar", {
+      name: "Envio de foto.png",
+    });
+    expect(progress).toHaveAttribute("aria-valuenow", "40");
+    expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
+    act(() => FakeXhr.last!.finish());
+    expect(await screen.findByText("Pronto para enviar")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
+    await vi.waitFor(() =>
+      expect(
+        calls.find((c) => c.method === "POST" && c.url.includes("/messages"))?.body,
+      ).toEqual({
+        messageId: expect.any(String) as string,
+        attachmentFileId: FILE,
+      }),
+    );
+  });
+
+  it("tipo não aceito avisa e cancelar o envio tira o anexo", async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    openConversation();
+    await screen.findByLabelText("Mensagem");
+    const input = screen.getByLabelText("Escolher arquivo para anexar");
+    await user.upload(input, new File(["x"], "video.mp4", { type: "video/mp4" }));
+    expect(
+      await screen.findByText("Anexe uma imagem (JPG ou PNG) ou um PDF."),
+    ).toBeInTheDocument();
+
+    await user.upload(
+      input,
+      new File(["%PDF-"], "exame.pdf", { type: "application/pdf" }),
+    );
+    await screen.findByRole("progressbar", { name: "Envio de exame.pdf" });
+    await user.click(screen.getByRole("button", { name: "Cancelar envio" }));
+    expect(screen.queryByText("exame.pdf")).not.toBeInTheDocument();
+  });
+
+  it("anexo recebido: imagem aparece e o download abre a URL assinada", async () => {
+    const user = userEvent.setup();
+    const open = vi.fn();
+    vi.stubGlobal("open", open);
+    history = [
+      message(1, {
+        text: null,
+        attachment: {
+          fileId: FILE,
+          fileName: "treino.png",
+          contentType: "image/png",
+          sizeBytes: 100,
+        },
+      }),
+    ];
+    openConversation();
+
+    expect(await screen.findByAltText("treino.png")).toHaveAttribute(
+      "src",
+      "https://armazenamento.teste/foto",
+    );
+    await user.click(screen.getByRole("button", { name: "Baixar treino.png" }));
+    await vi.waitFor(() =>
+      expect(open).toHaveBeenCalledWith(
+        "https://armazenamento.teste/foto",
+        "_blank",
+        "noopener",
+      ),
     );
   });
 });

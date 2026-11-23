@@ -1,5 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+} from "react";
 import { useSearchParams } from "react-router";
 import { ApiError } from "@/api/errors";
 import {
@@ -8,6 +15,7 @@ import {
   useRealtimeStatus,
 } from "@/api/realtime";
 import { useSession } from "@/api/session";
+import { MAX_UPLOAD_BYTES, uploadFile } from "@/api/uploads";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { ErrorState } from "@/components/layout/ErrorState";
 import { LoadingState } from "@/components/layout/LoadingState";
@@ -15,6 +23,8 @@ import { Button } from "@/components/ui/Button";
 import { formatDate } from "@/lib/format-date";
 import {
   addToHistory,
+  attachmentUrlOf,
+  useAttachmentUrl,
   markReadInHistory,
   messagingKeys,
   useConversations,
@@ -26,6 +36,8 @@ import {
 } from "@/features/messaging/api/messaging";
 
 const MAX_LENGTH = 2000;
+/** O que o chat aceita como anexo (a API confere de novo pelo conteúdo). */
+const ATTACHMENT_TYPES = ["image/jpeg", "image/png", "application/pdf"];
 const traceOf = (error: unknown) =>
   error instanceof ApiError ? error.requestId : null;
 
@@ -166,7 +178,19 @@ function ConversationList({
 interface Pending {
   messageId: string;
   text: string;
+  attachmentFileId?: string;
+  attachmentName?: string;
   failed: boolean;
+}
+
+/** Anexo escolhido no compositor, enquanto sobe ou depois de pronto. */
+interface Draft {
+  file: File;
+  previewUrl: string | null;
+  progress: number;
+  fileId: string | null;
+  error: string | null;
+  controller: AbortController;
 }
 
 function ConversationView({ conversation }: { conversation: Conversation }) {
@@ -178,6 +202,67 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
   const markRead = useMarkRead(conversation.id);
   const [text, setText] = useState("");
   const [pending, setPending] = useState<Pending[]>([]);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [fileProblem, setFileProblem] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement | null>(null);
+
+  useEffect(
+    () => () => {
+      if (draft?.previewUrl) URL.revokeObjectURL(draft.previewUrl);
+    },
+    [draft?.previewUrl],
+  );
+
+  const chooseFile = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!ATTACHMENT_TYPES.includes(file.type)) {
+      setFileProblem("Anexe uma imagem (JPG ou PNG) ou um PDF.");
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setFileProblem("O arquivo passa de 10 MB.");
+      return;
+    }
+    setFileProblem(null);
+    draft?.controller.abort();
+    const controller = new AbortController();
+    const next: Draft = {
+      file,
+      previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+      progress: 0,
+      fileId: null,
+      error: null,
+      controller,
+    };
+    setDraft(next);
+    uploadFile(
+      "CHAT_ATTACHMENT",
+      file,
+      (progress) =>
+        setDraft((d) => (d?.controller === controller ? { ...d, progress } : d)),
+      controller.signal,
+    ).then(
+      (fileId) =>
+        setDraft((d) =>
+          d?.controller === controller ? { ...d, fileId, progress: 100 } : d,
+        ),
+      (error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setDraft((d) =>
+          d?.controller === controller
+            ? { ...d, error: "Não foi possível enviar o arquivo. Tente de novo." }
+            : d,
+        );
+      },
+    );
+  };
+
+  const cancelDraft = () => {
+    draft?.controller.abort();
+    setDraft(null);
+  };
 
   const messages = (history.data?.pages.flatMap((page) => page.data) ?? [])
     .slice()
@@ -198,7 +283,11 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
       list.map((p) => (p.messageId === item.messageId ? { ...p, failed: false } : p)),
     );
     send.mutate(
-      { messageId: item.messageId, text: item.text },
+      {
+        messageId: item.messageId,
+        ...(item.text ? { text: item.text } : {}),
+        ...(item.attachmentFileId ? { attachmentFileId: item.attachmentFileId } : {}),
+      },
       {
         onSuccess: () =>
           setPending((list) => list.filter((p) => p.messageId !== item.messageId)),
@@ -212,13 +301,27 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
     );
   };
 
+  const uploading = draft !== null && draft.fileId === null && draft.error === null;
+  const canSend =
+    !conversation.readOnly &&
+    !uploading &&
+    (text.trim().length > 0 || (draft?.fileId ?? null) !== null);
+
   const submit = () => {
     const value = text.trim();
-    if (!value || conversation.readOnly) return;
+    if (!canSend) return;
     // Um id por mensagem escrita: reenviar a mesma não cria outra no servidor.
-    const item = { messageId: crypto.randomUUID(), text: value, failed: false };
+    const item: Pending = {
+      messageId: crypto.randomUUID(),
+      text: value,
+      failed: false,
+      ...(draft?.fileId
+        ? { attachmentFileId: draft.fileId, attachmentName: draft.file.name }
+        : {}),
+    };
     setPending((list) => [...list, item]);
     setText("");
+    setDraft(null);
     deliver(item);
   };
 
@@ -273,6 +376,7 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
         <ol aria-label="Mensagens" className="flex flex-col gap-3">
           {messages.map((message) => (
             <MessageItem
+              conversationId={conversation.id}
               key={message.id}
               message={message}
               mine={message.sender.id !== conversation.participant.id}
@@ -283,7 +387,10 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
               className="ml-auto max-w-[80%] rounded-lg bg-primary-soft p-3"
               key={item.messageId}
             >
-              <p className="whitespace-pre-wrap">{item.text}</p>
+              {item.text ? <p className="whitespace-pre-wrap">{item.text}</p> : null}
+              {item.attachmentName ? (
+                <p className="text-sm font-medium">Anexo: {item.attachmentName}</p>
+              ) : null}
               <p className="mt-1 text-xs text-text-muted">
                 {item.failed ? "Não enviada" : "Enviando…"}
                 {item.failed ? (
@@ -300,6 +407,53 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
           ))}
         </ol>
       </div>
+      {draft || fileProblem ? (
+        <div className="border-t border-border px-4 pt-3" aria-live="polite">
+          {fileProblem ? (
+            <p className="text-sm text-error" role="alert">
+              {fileProblem}
+            </p>
+          ) : null}
+          {draft ? (
+            <div className="flex items-center gap-3">
+              {draft.previewUrl ? (
+                <img
+                  alt={`Prévia de ${draft.file.name}`}
+                  className="size-16 rounded-md object-cover"
+                  src={draft.previewUrl}
+                />
+              ) : null}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{draft.file.name}</p>
+                {draft.error ? (
+                  <p className="text-sm text-error" role="alert">
+                    {draft.error}
+                  </p>
+                ) : draft.fileId ? (
+                  <p className="text-sm text-text-muted">Pronto para enviar</p>
+                ) : (
+                  <div
+                    aria-label={`Envio de ${draft.file.name}`}
+                    aria-valuemax={100}
+                    aria-valuemin={0}
+                    aria-valuenow={draft.progress}
+                    className="mt-1 h-2 overflow-hidden rounded-full bg-border"
+                    role="progressbar"
+                  >
+                    <div
+                      className="h-full bg-primary"
+                      style={{ width: `${draft.progress}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+              <Button onClick={cancelDraft} variant="ghost">
+                {uploading ? "Cancelar envio" : "Remover anexo"}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <form
         className="flex items-end gap-2 border-t border-border p-4"
         onSubmit={(event) => {
@@ -327,10 +481,23 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
             {text.length}/{MAX_LENGTH}
           </p>
         </div>
+        <input
+          accept={ATTACHMENT_TYPES.join(",")}
+          aria-label="Escolher arquivo para anexar"
+          className="sr-only"
+          onChange={chooseFile}
+          ref={fileInput}
+          tabIndex={-1}
+          type="file"
+        />
         <Button
-          disabled={conversation.readOnly || text.trim().length === 0}
-          type="submit"
+          disabled={conversation.readOnly}
+          onClick={() => fileInput.current?.click()}
+          variant="secondary"
         >
+          Anexar
+        </Button>
+        <Button disabled={!canSend} type="submit">
           Enviar
         </Button>
       </form>
@@ -338,7 +505,15 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
   );
 }
 
-function MessageItem({ message, mine }: { message: Message; mine: boolean }) {
+function MessageItem({
+  conversationId,
+  message,
+  mine,
+}: {
+  conversationId: string;
+  message: Message;
+  mine: boolean;
+}) {
   return (
     <li
       className={`max-w-[80%] rounded-lg p-3 ${mine ? "ml-auto bg-primary-soft" : "bg-surface-muted"}`}
@@ -346,12 +521,62 @@ function MessageItem({ message, mine }: { message: Message; mine: boolean }) {
       <p className="sr-only">{mine ? "Você" : message.sender.name}:</p>
       {message.text ? <p className="whitespace-pre-wrap">{message.text}</p> : null}
       {message.attachment ? (
-        <p className="text-sm font-medium">Anexo: {message.attachment.fileName}</p>
+        <Attachment conversationId={conversationId} message={message} />
       ) : null}
       <p className="mt-1 text-xs text-text-muted">
         {formatDate(message.sentAt)}
         {mine ? ` · ${message.status === "READ" ? "Lida" : "Enviada"}` : null}
       </p>
     </li>
+  );
+}
+
+function Attachment({
+  conversationId,
+  message,
+}: {
+  conversationId: string;
+  message: Message;
+}) {
+  const attachment = message.attachment!;
+  const isImage = attachment.contentType.startsWith("image/");
+  const preview = useAttachmentUrl(conversationId, message.id, isImage);
+  const [failed, setFailed] = useState(false);
+
+  const download = async () => {
+    setFailed(false);
+    try {
+      window.open(
+        await attachmentUrlOf(conversationId, message.id),
+        "_blank",
+        "noopener",
+      );
+    } catch {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <div className="mt-1">
+      {isImage && preview.data ? (
+        <img
+          alt={attachment.fileName}
+          className="max-h-60 rounded-md object-contain"
+          src={preview.data.url}
+        />
+      ) : null}
+      <button
+        className="text-sm font-semibold text-primary underline"
+        onClick={() => void download()}
+        type="button"
+      >
+        Baixar {attachment.fileName}
+      </button>
+      {failed ? (
+        <p className="text-sm text-error" role="alert">
+          Não foi possível abrir o anexo. Tente de novo.
+        </p>
+      ) : null}
+    </div>
   );
 }

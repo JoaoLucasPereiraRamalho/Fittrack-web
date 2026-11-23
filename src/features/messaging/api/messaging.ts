@@ -6,6 +6,7 @@ import {
   type InfiniteData,
 } from "@tanstack/react-query";
 import {
+  messagingAttachmentUrl,
   messagingHistory,
   messagingList,
   messagingRead,
@@ -111,8 +112,11 @@ export function markReadInHistory(
 export function useSendMessage(conversationId: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { messageId: string; text: string }) =>
-      (await messagingSend(conversationId, input)).data,
+    mutationFn: async (input: {
+      messageId: string;
+      text?: string;
+      attachmentFileId?: string;
+    }) => (await messagingSend(conversationId, input)).data,
     onSuccess: (message) => {
       addToHistory(client, message);
       void client.invalidateQueries({ queryKey: messagingKeys.conversations() });
@@ -128,4 +132,22 @@ export function useMarkRead(conversationId: string) {
     onSuccess: () =>
       void client.invalidateQueries({ queryKey: messagingKeys.conversations() }),
   });
+}
+
+/** URL assinada do anexo (vale poucos minutos; o cache acompanha). */
+export function useAttachmentUrl(
+  conversationId: string,
+  messageId: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: [...messagingKeys.all, "attachment", messageId] as const,
+    enabled,
+    staleTime: 4 * 60_000,
+    queryFn: async () => (await messagingAttachmentUrl(conversationId, messageId)).data,
+  });
+}
+
+export async function attachmentUrlOf(conversationId: string, messageId: string) {
+  return (await messagingAttachmentUrl(conversationId, messageId)).data.url;
 }
