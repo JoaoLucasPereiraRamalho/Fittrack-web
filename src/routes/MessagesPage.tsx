@@ -1,10 +1,11 @@
-import { PlaceholderPage } from "@/routes/PlaceholderPage";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { MessagesScreen } from "@/features/messaging";
 
 export default function MessagesPage() {
   return (
-    <PlaceholderPage
-      description="A área de mensagens estará disponível em uma próxima etapa."
-      title="Mensagens"
-    />
+    <>
+      <PageHeader title="Mensagens" />
+      <MessagesScreen />
+    </>
   );
 }
