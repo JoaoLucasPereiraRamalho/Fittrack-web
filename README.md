@@ -145,7 +145,7 @@ ficam no job.
 
 `app` e `routes` podem importar de `features`, `components`, `api` e `lib`. `features` pode importar de `components`, `api` e `lib`, mas nunca de outra feature. `components/ui` não importa de `features` nem de `api`.
 
-Os tokens em `src/styles/tokens.css` usam valores neutros provisórios marcados com `TODO(design)` e alternam entre temas claro e escuro conforme a preferência do sistema.
+Os tokens em `src/styles/tokens.css` seguem o design do projeto, em tema claro e escuro conforme a preferência do sistema. O primário (`#175fcc`) e o verde de sucesso (`#0e7442`) são mais escuros que os do design, para chegar ao contraste AA (4,5:1) nos fundos em que aparecem (FT-56); o app usa os mesmos valores.
 
 ## API e contrato
 
