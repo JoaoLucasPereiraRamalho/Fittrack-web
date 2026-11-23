@@ -327,6 +327,219 @@ export type ConfigGet200 = {
   data: ConfigGet200Data;
 };
 
+export type MessagingList200DataItemLastMessage = {
+  fromMe: boolean;
+  hasAttachment: boolean;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  sentAt: string;
+  /** @nullable */
+  text: string | null;
+} | null;
+
+export type MessagingList200DataItemParticipantRole = typeof MessagingList200DataItemParticipantRole[keyof typeof MessagingList200DataItemParticipantRole];
+
+
+export const MessagingList200DataItemParticipantRole = {
+  TRAINER: 'TRAINER',
+  STUDENT: 'STUDENT',
+} as const;
+
+export type MessagingList200DataItemParticipant = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  role: MessagingList200DataItemParticipantRole;
+};
+
+export type MessagingList200DataItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  lastMessage: MessagingList200DataItemLastMessage;
+  participant: MessagingList200DataItemParticipant;
+  /** Vínculo encerrado: só leitura */
+  readOnly: boolean;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  unreadCount: number;
+};
+
+export type MessagingList200 = {
+  data: MessagingList200DataItem[];
+};
+
+export type MessagingHistoryParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+};
+
+export type MessagingHistory200DataItemAttachment = {
+  contentType: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  fileId: string;
+  fileName: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+} | null;
+
+export type MessagingHistory200DataItemSenderRole = typeof MessagingHistory200DataItemSenderRole[keyof typeof MessagingHistory200DataItemSenderRole];
+
+
+export const MessagingHistory200DataItemSenderRole = {
+  TRAINER: 'TRAINER',
+  STUDENT: 'STUDENT',
+} as const;
+
+export type MessagingHistory200DataItemSender = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  role: MessagingHistory200DataItemSenderRole;
+};
+
+export type MessagingHistory200DataItemStatus = typeof MessagingHistory200DataItemStatus[keyof typeof MessagingHistory200DataItemStatus];
+
+
+export const MessagingHistory200DataItemStatus = {
+  SENT: 'SENT',
+  READ: 'READ',
+} as const;
+
+export type MessagingHistory200DataItem = {
+  attachment: MessagingHistory200DataItemAttachment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  conversationId: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  readAt: string | null;
+  sender: MessagingHistory200DataItemSender;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  sentAt: string;
+  status: MessagingHistory200DataItemStatus;
+  /** @nullable */
+  text: string | null;
+};
+
+export type MessagingHistory200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type MessagingHistory200 = {
+  data: MessagingHistory200DataItem[];
+  page: MessagingHistory200Page;
+};
+
+export type MessagingSendBody = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  attachmentFileId?: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  messageId: string;
+  /** @maxLength 2000 */
+  text?: string;
+};
+
+export type MessagingSend201DataAttachment = {
+  contentType: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  fileId: string;
+  fileName: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+} | null;
+
+export type MessagingSend201DataSenderRole = typeof MessagingSend201DataSenderRole[keyof typeof MessagingSend201DataSenderRole];
+
+
+export const MessagingSend201DataSenderRole = {
+  TRAINER: 'TRAINER',
+  STUDENT: 'STUDENT',
+} as const;
+
+export type MessagingSend201DataSender = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  role: MessagingSend201DataSenderRole;
+};
+
+export type MessagingSend201DataStatus = typeof MessagingSend201DataStatus[keyof typeof MessagingSend201DataStatus];
+
+
+export const MessagingSend201DataStatus = {
+  SENT: 'SENT',
+  READ: 'READ',
+} as const;
+
+export type MessagingSend201Data = {
+  attachment: MessagingSend201DataAttachment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  conversationId: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  readAt: string | null;
+  sender: MessagingSend201DataSender;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  sentAt: string;
+  status: MessagingSend201DataStatus;
+  /** @nullable */
+  text: string | null;
+};
+
+export type MessagingSend201 = {
+  data: MessagingSend201Data;
+};
+
+export type MessagingAttachmentUrl200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  expiresAt: string;
+  url: string;
+};
+
+export type MessagingAttachmentUrl200 = {
+  data: MessagingAttachmentUrl200Data;
+};
+
+export type MessagingReadBody = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  upToMessageId: string;
+};
+
+export type MessagingRead200Data = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  conversationId: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  marked: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  readAt: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  upToMessageId: string;
+};
+
+export type MessagingRead200 = {
+  data: MessagingRead200Data;
+};
+
 export type DashboardGet200DataAgendaItemStudent = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -865,6 +1078,8 @@ export type FilesRequestUploadBodyPurpose = typeof FilesRequestUploadBodyPurpose
 export const FilesRequestUploadBodyPurpose = {
   EXERCISE_MEDIA: 'EXERCISE_MEDIA',
   STUDENT_DOCUMENT: 'STUDENT_DOCUMENT',
+  CHAT_ATTACHMENT: 'CHAT_ATTACHMENT',
+  STUDENT_UPLOAD: 'STUDENT_UPLOAD',
 } as const;
 
 export type FilesRequestUploadBody = {
@@ -1553,6 +1768,64 @@ export type AnamnesisSave200 = {
   data: AnamnesisSave200Data;
 };
 
+export type StudentFilesListMine200DataItem = {
+  contentType: string;
+  fileName: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  title: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  uploadedAt: string;
+};
+
+export type StudentFilesListMine200 = {
+  data: StudentFilesListMine200DataItem[];
+};
+
+export type StudentFilesAttachBody = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  fileId: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title: string;
+};
+
+export type StudentFilesAttach201Data = {
+  contentType: string;
+  fileName: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  title: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  uploadedAt: string;
+};
+
+export type StudentFilesAttach201 = {
+  data: StudentFilesAttach201Data;
+};
+
+export type StudentFilesDownloadMine200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  expiresAt: string;
+  url: string;
+};
+
+export type StudentFilesDownloadMine200 = {
+  data: StudentFilesDownloadMine200Data;
+};
+
 export type StudentGamificationBadgesParams = {
   category?: StudentGamificationBadgesCategory;
   state?: StudentGamificationBadgesState;
@@ -1797,6 +2070,45 @@ export type BodyMeasurementsCreate201Data = {
 
 export type BodyMeasurementsCreate201 = {
   data: BodyMeasurementsCreate201Data;
+};
+
+export type DevicesRegisterBodyPlatform = typeof DevicesRegisterBodyPlatform[keyof typeof DevicesRegisterBodyPlatform];
+
+
+export const DevicesRegisterBodyPlatform = {
+  ANDROID: 'ANDROID',
+  IOS: 'IOS',
+} as const;
+
+export type DevicesRegisterBody = {
+  /** @pattern ^\d+\.\d+\.\d+$ */
+  appVersion: string;
+  platform: DevicesRegisterBodyPlatform;
+  /** @pattern ^Expo(nent)?PushToken\[[^\]]{1,200}\]$ */
+  pushToken: string;
+};
+
+export type DevicesRegister201DataPlatform = typeof DevicesRegister201DataPlatform[keyof typeof DevicesRegister201DataPlatform];
+
+
+export const DevicesRegister201DataPlatform = {
+  ANDROID: 'ANDROID',
+  IOS: 'IOS',
+} as const;
+
+export type DevicesRegister201Data = {
+  appVersion: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  lastSeenAt: string;
+  platform: DevicesRegister201DataPlatform;
+};
+
+export type DevicesRegister201 = {
+  data: DevicesRegister201Data;
 };
 
 export type StudentGamificationOverview200DataCurrentWeek = {
@@ -2115,6 +2427,147 @@ export type StudentWorkoutsActive200Data = {
 
 export type StudentWorkoutsActive200 = {
   data: StudentWorkoutsActive200Data;
+};
+
+export type PreferencesGet200DataCategories = {
+  achievements: boolean;
+  messages: boolean;
+  newWorkout: boolean;
+  streakAtRisk: boolean;
+  workoutReminder: boolean;
+};
+
+/**
+ * Sem push nesse intervalo (fuso do usuário); null = sem horário silencioso
+ */
+export type PreferencesGet200DataQuietHours = {
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  end: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  start: string;
+} | null;
+
+export type PreferencesGet200DataWorkoutReminderWeekdaysItem = typeof PreferencesGet200DataWorkoutReminderWeekdaysItem[keyof typeof PreferencesGet200DataWorkoutReminderWeekdaysItem];
+
+
+export const PreferencesGet200DataWorkoutReminderWeekdaysItem = {
+  MON: 'MON',
+  TUE: 'TUE',
+  WED: 'WED',
+  THU: 'THU',
+  FRI: 'FRI',
+  SAT: 'SAT',
+  SUN: 'SUN',
+} as const;
+
+export type PreferencesGet200DataWorkoutReminder = {
+  /** null = lembrete desligado */
+  time: string | null;
+  weekdays: PreferencesGet200DataWorkoutReminderWeekdaysItem[];
+};
+
+export type PreferencesGet200Data = {
+  categories: PreferencesGet200DataCategories;
+  /** false = a push de mensagem não mostra o texto */
+  messagePreview: boolean;
+  /** Sem push nesse intervalo (fuso do usuário); null = sem horário silencioso */
+  quietHours: PreferencesGet200DataQuietHours;
+  workoutReminder: PreferencesGet200DataWorkoutReminder;
+};
+
+export type PreferencesGet200 = {
+  data: PreferencesGet200Data;
+};
+
+export type PreferencesUpdateBodyCategories = {
+  achievements?: boolean;
+  messages?: boolean;
+  newWorkout?: boolean;
+  streakAtRisk?: boolean;
+  workoutReminder?: boolean;
+};
+
+export type PreferencesUpdateBodyQuietHours = {
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  end: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  start: string;
+} | null;
+
+export type PreferencesUpdateBodyWorkoutReminderWeekdaysItem = typeof PreferencesUpdateBodyWorkoutReminderWeekdaysItem[keyof typeof PreferencesUpdateBodyWorkoutReminderWeekdaysItem];
+
+
+export const PreferencesUpdateBodyWorkoutReminderWeekdaysItem = {
+  MON: 'MON',
+  TUE: 'TUE',
+  WED: 'WED',
+  THU: 'THU',
+  FRI: 'FRI',
+  SAT: 'SAT',
+  SUN: 'SUN',
+} as const;
+
+export type PreferencesUpdateBodyWorkoutReminder = {
+  time?: string | null;
+  /** @maxItems 7 */
+  weekdays?: PreferencesUpdateBodyWorkoutReminderWeekdaysItem[];
+};
+
+export type PreferencesUpdateBody = {
+  categories?: PreferencesUpdateBodyCategories;
+  messagePreview?: boolean;
+  quietHours?: PreferencesUpdateBodyQuietHours;
+  workoutReminder?: PreferencesUpdateBodyWorkoutReminder;
+};
+
+export type PreferencesUpdate200DataCategories = {
+  achievements: boolean;
+  messages: boolean;
+  newWorkout: boolean;
+  streakAtRisk: boolean;
+  workoutReminder: boolean;
+};
+
+/**
+ * Sem push nesse intervalo (fuso do usuário); null = sem horário silencioso
+ */
+export type PreferencesUpdate200DataQuietHours = {
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  end: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  start: string;
+} | null;
+
+export type PreferencesUpdate200DataWorkoutReminderWeekdaysItem = typeof PreferencesUpdate200DataWorkoutReminderWeekdaysItem[keyof typeof PreferencesUpdate200DataWorkoutReminderWeekdaysItem];
+
+
+export const PreferencesUpdate200DataWorkoutReminderWeekdaysItem = {
+  MON: 'MON',
+  TUE: 'TUE',
+  WED: 'WED',
+  THU: 'THU',
+  FRI: 'FRI',
+  SAT: 'SAT',
+  SUN: 'SUN',
+} as const;
+
+export type PreferencesUpdate200DataWorkoutReminder = {
+  /** null = lembrete desligado */
+  time: string | null;
+  weekdays: PreferencesUpdate200DataWorkoutReminderWeekdaysItem[];
+};
+
+export type PreferencesUpdate200Data = {
+  categories: PreferencesUpdate200DataCategories;
+  /** false = a push de mensagem não mostra o texto */
+  messagePreview: boolean;
+  /** Sem push nesse intervalo (fuso do usuário); null = sem horário silencioso */
+  quietHours: PreferencesUpdate200DataQuietHours;
+  workoutReminder: PreferencesUpdate200DataWorkoutReminder;
+};
+
+export type PreferencesUpdate200 = {
+  data: PreferencesUpdate200Data;
 };
 
 export type PrivacyAccessLogParams = {
@@ -4417,6 +4870,122 @@ export type TrainerHealthAnamnesisOf200 = {
   data: TrainerHealthAnamnesisOf200Data;
 };
 
+export type StudentFilesListForTrainer200DataItem = {
+  contentType: string;
+  fileName: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  title: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  uploadedAt: string;
+};
+
+export type StudentFilesListForTrainer200 = {
+  data: StudentFilesListForTrainer200DataItem[];
+};
+
+export type StudentFilesDownloadForTrainer200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  expiresAt: string;
+  url: string;
+};
+
+export type StudentFilesDownloadForTrainer200 = {
+  data: StudentFilesDownloadForTrainer200Data;
+};
+
+export type TrainerGamificationBadgesParams = {
+  category?: TrainerGamificationBadgesCategory;
+  state?: TrainerGamificationBadgesState;
+};
+
+export type TrainerGamificationBadgesCategory = typeof TrainerGamificationBadgesCategory[keyof typeof TrainerGamificationBadgesCategory];
+
+
+export const TrainerGamificationBadgesCategory = {
+  CONSISTENCY: 'CONSISTENCY',
+  VOLUME: 'VOLUME',
+  STRENGTH: 'STRENGTH',
+} as const;
+
+export type TrainerGamificationBadgesState = typeof TrainerGamificationBadgesState[keyof typeof TrainerGamificationBadgesState];
+
+
+export const TrainerGamificationBadgesState = {
+  LOCKED: 'LOCKED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  UNLOCKED: 'UNLOCKED',
+} as const;
+
+export type TrainerGamificationBadges200DataItemCategory = typeof TrainerGamificationBadges200DataItemCategory[keyof typeof TrainerGamificationBadges200DataItemCategory];
+
+
+export const TrainerGamificationBadges200DataItemCategory = {
+  CONSISTENCY: 'CONSISTENCY',
+  VOLUME: 'VOLUME',
+  STRENGTH: 'STRENGTH',
+} as const;
+
+export type TrainerGamificationBadges200DataItemOrigin = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  sessionId: string;
+  type: 'SESSION';
+} | {
+  type: 'WEEK';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekStart: string;
+} | null;
+
+export type TrainerGamificationBadges200DataItemProgressUnit = typeof TrainerGamificationBadges200DataItemProgressUnit[keyof typeof TrainerGamificationBadges200DataItemProgressUnit];
+
+
+export const TrainerGamificationBadges200DataItemProgressUnit = {
+  SESSIONS: 'SESSIONS',
+  WEEKS: 'WEEKS',
+  KG: 'KG',
+} as const;
+
+export type TrainerGamificationBadges200DataItemProgress = {
+  current: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  percent: number;
+  target: number;
+  unit: TrainerGamificationBadges200DataItemProgressUnit;
+};
+
+export type TrainerGamificationBadges200DataItemState = typeof TrainerGamificationBadges200DataItemState[keyof typeof TrainerGamificationBadges200DataItemState];
+
+
+export const TrainerGamificationBadges200DataItemState = {
+  LOCKED: 'LOCKED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  UNLOCKED: 'UNLOCKED',
+} as const;
+
+export type TrainerGamificationBadges200DataItem = {
+  category: TrainerGamificationBadges200DataItemCategory;
+  description: string;
+  icon: string;
+  key: string;
+  name: string;
+  origin: TrainerGamificationBadges200DataItemOrigin;
+  progress: TrainerGamificationBadges200DataItemProgress;
+  state: TrainerGamificationBadges200DataItemState;
+  unlockedAt: string | null;
+};
+
+export type TrainerGamificationBadges200 = {
+  data: TrainerGamificationBadges200DataItem[];
+};
+
 export type BodyMeasurementsListForTrainerParams = {
   /**
    * @minimum 1
@@ -4500,6 +5069,51 @@ export type TrainerGamificationStudent200Data = {
 
 export type TrainerGamificationStudent200 = {
   data: TrainerGamificationStudent200Data;
+};
+
+export type TrainerGamificationWeeksParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+};
+
+export type TrainerGamificationWeeks200DataItem = {
+  closed: boolean;
+  completed: boolean;
+  completedAt: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  goalDays: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  trainedDays: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekEnd: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekStart: string;
+};
+
+export type TrainerGamificationWeeks200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type TrainerGamificationWeeks200 = {
+  data: TrainerGamificationWeeks200DataItem[];
+  page: TrainerGamificationWeeks200Page;
 };
 
 export type StudentProfileListNotesParams = {
@@ -5773,6 +6387,139 @@ export const configGet = async ( options?: Parameters<typeof apiFetch>[1]): Prom
 
 
 
+export const getMessagingListUrl = () => {
+
+
+
+
+  return `/conversations`
+}
+
+/**
+ * @summary Conversas do usuário com a última mensagem e as não lidas
+ */
+export const messagingList = async ( options?: Parameters<typeof apiFetch>[1]): Promise<MessagingList200> => {
+
+  return apiFetch<MessagingList200>(getMessagingListUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getMessagingHistoryUrl = (conversationId: string,
+    params?: MessagingHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/conversations/${conversationId}/messages?${stringifiedParams}` : `/conversations/${conversationId}/messages`
+}
+
+/**
+ * @summary Histórico da conversa, mais recentes primeiro
+ */
+export const messagingHistory = async (conversationId: string,
+    params?: MessagingHistoryParams, options?: Parameters<typeof apiFetch>[1]): Promise<MessagingHistory200> => {
+
+  return apiFetch<MessagingHistory200>(getMessagingHistoryUrl(conversationId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getMessagingSendUrl = (conversationId: string,) => {
+
+
+
+
+  return `/conversations/${conversationId}/messages`
+}
+
+/**
+ * @summary Envia mensagem (messageId do cliente é a chave de idempotência)
+ */
+export const messagingSend = async (conversationId: string,
+    messagingSendBody: MessagingSendBody, options?: Parameters<typeof apiFetch>[1]): Promise<MessagingSend201> => {
+
+  return apiFetch<MessagingSend201>(getMessagingSendUrl(conversationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(messagingSendBody)
+  }
+);}
+
+
+
+export const getMessagingAttachmentUrlUrl = (conversationId: string,
+    messageId: string,) => {
+
+
+
+
+  return `/conversations/${conversationId}/messages/${messageId}/attachment-url`
+}
+
+/**
+ * @summary URL assinada do anexo de uma mensagem (só participantes)
+ */
+export const messagingAttachmentUrl = async (conversationId: string,
+    messageId: string, options?: Parameters<typeof apiFetch>[1]): Promise<MessagingAttachmentUrl200> => {
+
+  return apiFetch<MessagingAttachmentUrl200>(getMessagingAttachmentUrlUrl(conversationId,messageId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getMessagingReadUrl = (conversationId: string,) => {
+
+
+
+
+  return `/conversations/${conversationId}/read`
+}
+
+/**
+ * @summary Marca como lidas as mensagens recebidas até a indicada
+ */
+export const messagingRead = async (conversationId: string,
+    messagingReadBody: MessagingReadBody, options?: Parameters<typeof apiFetch>[1]): Promise<MessagingRead200> => {
+
+  return apiFetch<MessagingRead200>(getMessagingReadUrl(conversationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(messagingReadBody)
+  }
+);}
+
+
+
 export const getDashboardGetUrl = () => {
 
 
@@ -6292,6 +7039,106 @@ export const anamnesisSave = async (anamnesisSaveBody: AnamnesisSaveBody, option
 
 
 
+export const getStudentFilesListMineUrl = () => {
+
+
+
+
+  return `/me/attachments`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Arquivos que o aluno anexou, mais recentes primeiro
+ */
+export const studentFilesListMine = async ( options?: Parameters<typeof apiFetch>[1]): Promise<StudentFilesListMine200> => {
+
+  return apiFetch<StudentFilesListMine200>(getStudentFilesListMineUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentFilesAttachUrl = () => {
+
+
+
+
+  return `/me/attachments`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Anexa um arquivo enviado pelo aluno (exame, foto) ao perfil dele
+ */
+export const studentFilesAttach = async (studentFilesAttachBody: StudentFilesAttachBody, options?: Parameters<typeof apiFetch>[1]): Promise<StudentFilesAttach201> => {
+
+  return apiFetch<StudentFilesAttach201>(getStudentFilesAttachUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(studentFilesAttachBody)
+  }
+);}
+
+
+
+export const getStudentFilesRemoveUrl = (attachmentId: string,) => {
+
+
+
+
+  return `/me/attachments/${attachmentId}`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Remove um arquivo anexado pelo aluno
+ */
+export const studentFilesRemove = async (attachmentId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getStudentFilesRemoveUrl(attachmentId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getStudentFilesDownloadMineUrl = (attachmentId: string,) => {
+
+
+
+
+  return `/me/attachments/${attachmentId}/download-url`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary URL assinada para o aluno baixar o próprio arquivo
+ */
+export const studentFilesDownloadMine = async (attachmentId: string, options?: Parameters<typeof apiFetch>[1]): Promise<StudentFilesDownloadMine200> => {
+
+  return apiFetch<StudentFilesDownloadMine200>(getStudentFilesDownloadMineUrl(attachmentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getStudentGamificationBadgesUrl = (params?: StudentGamificationBadgesParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -6431,6 +7278,54 @@ export const bodyMeasurementsRemove = async (measurementId: string, options?: Pa
 
 
 
+export const getDevicesRegisterUrl = () => {
+
+
+
+
+  return `/me/devices`
+}
+
+/**
+ * @summary Registra o token de push deste aparelho
+ */
+export const devicesRegister = async (devicesRegisterBody: DevicesRegisterBody, options?: Parameters<typeof apiFetch>[1]): Promise<DevicesRegister201> => {
+
+  return apiFetch<DevicesRegister201>(getDevicesRegisterUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(devicesRegisterBody)
+  }
+);}
+
+
+
+export const getDevicesRemoveUrl = (deviceId: string,) => {
+
+
+
+
+  return `/me/devices/${deviceId}`
+}
+
+/**
+ * @summary Remove o aparelho (sair da conta ou desligar a push)
+ */
+export const devicesRemove = async (deviceId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getDevicesRemoveUrl(deviceId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
 export const getStudentGamificationOverviewUrl = () => {
 
 
@@ -6558,6 +7453,54 @@ export const studentWorkoutsActive = async ( options?: Parameters<typeof apiFetc
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export const getPreferencesGetUrl = () => {
+
+
+
+
+  return `/me/preferences`
+}
+
+/**
+ * @summary Categorias de notificação, lembrete de treino e horário silencioso
+ */
+export const preferencesGet = async ( options?: Parameters<typeof apiFetch>[1]): Promise<PreferencesGet200> => {
+
+  return apiFetch<PreferencesGet200>(getPreferencesGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getPreferencesUpdateUrl = () => {
+
+
+
+
+  return `/me/preferences`
+}
+
+/**
+ * @summary Altera as preferências enviadas (as demais ficam como estão)
+ */
+export const preferencesUpdate = async (preferencesUpdateBody: PreferencesUpdateBody, options?: Parameters<typeof apiFetch>[1]): Promise<PreferencesUpdate200> => {
+
+  return apiFetch<PreferencesUpdate200>(getPreferencesUpdateUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(preferencesUpdateBody)
   }
 );}
 
@@ -7209,6 +8152,92 @@ export const trainerHealthAnamnesisOf = async (studentId: string, options?: Para
 
 
 
+export const getStudentFilesListForTrainerUrl = (studentId: string,) => {
+
+
+
+
+  return `/students/${studentId}/attachments`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Arquivos do aluno vinculado (a leitura fica registrada para o aluno)
+ */
+export const studentFilesListForTrainer = async (studentId: string, options?: Parameters<typeof apiFetch>[1]): Promise<StudentFilesListForTrainer200> => {
+
+  return apiFetch<StudentFilesListForTrainer200>(getStudentFilesListForTrainerUrl(studentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentFilesDownloadForTrainerUrl = (studentId: string,
+    attachmentId: string,) => {
+
+
+
+
+  return `/students/${studentId}/attachments/${attachmentId}/download-url`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary URL assinada de um arquivo do aluno vinculado (leitura registrada)
+ */
+export const studentFilesDownloadForTrainer = async (studentId: string,
+    attachmentId: string, options?: Parameters<typeof apiFetch>[1]): Promise<StudentFilesDownloadForTrainer200> => {
+
+  return apiFetch<StudentFilesDownloadForTrainer200>(getStudentFilesDownloadForTrainerUrl(studentId,attachmentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getTrainerGamificationBadgesUrl = (studentId: string,
+    params?: TrainerGamificationBadgesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/students/${studentId}/badges?${stringifiedParams}` : `/students/${studentId}/badges`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Badges do aluno (estado e progresso), como o aluno vê
+ */
+export const trainerGamificationBadges = async (studentId: string,
+    params?: TrainerGamificationBadgesParams, options?: Parameters<typeof apiFetch>[1]): Promise<TrainerGamificationBadges200> => {
+
+  return apiFetch<TrainerGamificationBadges200>(getTrainerGamificationBadgesUrl(studentId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getBodyMeasurementsListForTrainerUrl = (studentId: string,
     params?: BodyMeasurementsListForTrainerParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -7258,6 +8287,40 @@ export const getTrainerGamificationStudentUrl = (studentId: string,) => {
 export const trainerGamificationStudent = async (studentId: string, options?: Parameters<typeof apiFetch>[1]): Promise<TrainerGamificationStudent200> => {
 
   return apiFetch<TrainerGamificationStudent200>(getTrainerGamificationStudentUrl(studentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getTrainerGamificationWeeksUrl = (studentId: string,
+    params?: TrainerGamificationWeeksParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/students/${studentId}/gamification/weeks?${stringifiedParams}` : `/students/${studentId}/gamification/weeks`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Histórico de semanas do aluno, da mais recente para a mais antiga
+ */
+export const trainerGamificationWeeks = async (studentId: string,
+    params?: TrainerGamificationWeeksParams, options?: Parameters<typeof apiFetch>[1]): Promise<TrainerGamificationWeeks200> => {
+
+  return apiFetch<TrainerGamificationWeeks200>(getTrainerGamificationWeeksUrl(studentId,params),
   {
     ...options,
     method: 'GET'
