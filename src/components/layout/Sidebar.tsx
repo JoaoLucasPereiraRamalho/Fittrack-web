@@ -7,6 +7,8 @@ interface SidebarProps {
   isOpen: boolean;
   onNavigate: () => void;
   userName?: string | null;
+  /** Número ao lado do item, por caminho (0 ou ausente não mostra nada). */
+  badges?: Record<string, number>;
 }
 
 const navigationItems: { label: string; to: string; icon: IconName; end?: boolean }[] =
@@ -15,6 +17,7 @@ const navigationItems: { label: string; to: string; icon: IconName; end?: boolea
     { label: "Meus alunos", to: "/alunos", icon: "users" },
     { label: "Treinos", to: "/treinos", icon: "pencil" },
     { label: "Biblioteca", to: "/biblioteca", icon: "layers" },
+    { label: "Vídeos", to: "/videos", icon: "video" },
     { label: "Mensagens", to: "/mensagens", icon: "message" },
     { label: "Configurações", to: "/configuracoes", icon: "sliders" },
   ];
@@ -25,7 +28,12 @@ function initials(name: string): string {
 }
 
 /** Design: menu lateral escuro do web-dashboard. */
-export function Sidebar({ isOpen, onNavigate, userName = null }: SidebarProps) {
+export function Sidebar({
+  isOpen,
+  onNavigate,
+  userName = null,
+  badges = {},
+}: SidebarProps) {
   const firstNavigationLink = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -59,6 +67,19 @@ export function Sidebar({ isOpen, onNavigate, userName = null }: SidebarProps) {
               >
                 <Icon name={icon} />
                 {label}
+                {badges[to] ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="ml-auto rounded-full bg-primary-soft px-2 text-xs font-bold text-text"
+                    >
+                      {badges[to]}
+                    </span>
+                    <span className="sr-only">
+                      {`, ${badges[to]} ${badges[to] === 1 ? "pendente" : "pendentes"}`}
+                    </span>
+                  </>
+                ) : null}
               </NavLink>
             </li>
           ))}

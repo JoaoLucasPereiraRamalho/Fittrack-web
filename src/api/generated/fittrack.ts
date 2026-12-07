@@ -323,6 +323,16 @@ export type ConfigGet200Data = {
      */
   validDayMinDurationMinutes: number;
   /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  videoMaxBytes: number;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  videoMaxDurationSeconds: number;
+  /**
      * @maximum 7
      * @exclusiveMinimum 0
      */
@@ -3622,6 +3632,338 @@ export type StudentSessionsDetail200 = {
   data: StudentSessionsDetail200Data;
 };
 
+export type StudentVideosListParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId?: string;
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month?: string;
+  status?: StudentVideosListStatus;
+};
+
+export type StudentVideosListStatus = typeof StudentVideosListStatus[keyof typeof StudentVideosListStatus];
+
+
+export const StudentVideosListStatus = {
+  UPLOADING: 'UPLOADING',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  REVIEWED: 'REVIEWED',
+} as const;
+
+export type StudentVideosList200DataItemExercise = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type StudentVideosList200DataItemStatus = typeof StudentVideosList200DataItemStatus[keyof typeof StudentVideosList200DataItemStatus];
+
+
+export const StudentVideosList200DataItemStatus = {
+  UPLOADING: 'UPLOADING',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  REVIEWED: 'REVIEWED',
+} as const;
+
+export type StudentVideosList200DataItemStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type StudentVideosList200DataItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  durationSeconds: number;
+  exercise: StudentVideosList200DataItemExercise;
+  /** @nullable */
+  feedback: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  note: string | null;
+  /** Só no detalhe de vídeo enviado; vale 1 hora e aceita Range */
+  playbackUrl: string | null;
+  reviewedAt: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  status: StudentVideosList200DataItemStatus;
+  student: StudentVideosList200DataItemStudent;
+  submittedAt: string | null;
+};
+
+export type StudentVideosList200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type StudentVideosList200 = {
+  data: StudentVideosList200DataItem[];
+  page: StudentVideosList200Page;
+};
+
+export type StudentVideosStartBodyContentType = typeof StudentVideosStartBodyContentType[keyof typeof StudentVideosStartBodyContentType];
+
+
+export const StudentVideosStartBodyContentType = {
+  'video/mp4': 'video/mp4',
+  'video/quicktime': 'video/quicktime',
+} as const;
+
+export type StudentVideosStartBody = {
+  contentType: StudentVideosStartBodyContentType;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  durationSeconds: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  /** @maxLength 500 */
+  note?: string;
+  /**
+     * @maximum 9007199254740991
+     * @exclusiveMinimum 0
+     */
+  sizeBytes: number;
+};
+
+export type StudentVideosStart201DataUploadPartsItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  partNumber: number;
+  url: string;
+};
+
+export type StudentVideosStart201DataUpload = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  expiresAt: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  partSizeBytes: number;
+  parts: StudentVideosStart201DataUploadPartsItem[];
+  /**
+     * @items.minimum -9007199254740991
+     * @items.maximum 9007199254740991
+     */
+  receivedParts: number[];
+};
+
+export type StudentVideosStart201DataVideoExercise = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type StudentVideosStart201DataVideoStatus = typeof StudentVideosStart201DataVideoStatus[keyof typeof StudentVideosStart201DataVideoStatus];
+
+
+export const StudentVideosStart201DataVideoStatus = {
+  UPLOADING: 'UPLOADING',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  REVIEWED: 'REVIEWED',
+} as const;
+
+export type StudentVideosStart201DataVideoStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type StudentVideosStart201DataVideo = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  durationSeconds: number;
+  exercise: StudentVideosStart201DataVideoExercise;
+  /** @nullable */
+  feedback: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  note: string | null;
+  /** Só no detalhe de vídeo enviado; vale 1 hora e aceita Range */
+  playbackUrl: string | null;
+  reviewedAt: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  status: StudentVideosStart201DataVideoStatus;
+  student: StudentVideosStart201DataVideoStudent;
+  submittedAt: string | null;
+};
+
+export type StudentVideosStart201Data = {
+  upload: StudentVideosStart201DataUpload;
+  video: StudentVideosStart201DataVideo;
+};
+
+export type StudentVideosStart201 = {
+  data: StudentVideosStart201Data;
+};
+
+export type StudentVideosDetail200DataExercise = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type StudentVideosDetail200DataStatus = typeof StudentVideosDetail200DataStatus[keyof typeof StudentVideosDetail200DataStatus];
+
+
+export const StudentVideosDetail200DataStatus = {
+  UPLOADING: 'UPLOADING',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  REVIEWED: 'REVIEWED',
+} as const;
+
+export type StudentVideosDetail200DataStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type StudentVideosDetail200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  durationSeconds: number;
+  exercise: StudentVideosDetail200DataExercise;
+  /** @nullable */
+  feedback: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  note: string | null;
+  /** Só no detalhe de vídeo enviado; vale 1 hora e aceita Range */
+  playbackUrl: string | null;
+  reviewedAt: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  status: StudentVideosDetail200DataStatus;
+  student: StudentVideosDetail200DataStudent;
+  submittedAt: string | null;
+};
+
+export type StudentVideosDetail200 = {
+  data: StudentVideosDetail200Data;
+};
+
+export type StudentVideosComplete200DataExercise = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type StudentVideosComplete200DataStatus = typeof StudentVideosComplete200DataStatus[keyof typeof StudentVideosComplete200DataStatus];
+
+
+export const StudentVideosComplete200DataStatus = {
+  UPLOADING: 'UPLOADING',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  REVIEWED: 'REVIEWED',
+} as const;
+
+export type StudentVideosComplete200DataStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type StudentVideosComplete200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  durationSeconds: number;
+  exercise: StudentVideosComplete200DataExercise;
+  /** @nullable */
+  feedback: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  note: string | null;
+  /** Só no detalhe de vídeo enviado; vale 1 hora e aceita Range */
+  playbackUrl: string | null;
+  reviewedAt: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  status: StudentVideosComplete200DataStatus;
+  student: StudentVideosComplete200DataStudent;
+  submittedAt: string | null;
+};
+
+export type StudentVideosComplete200 = {
+  data: StudentVideosComplete200Data;
+};
+
+export type StudentVideosResume200DataPartsItem = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  partNumber: number;
+  url: string;
+};
+
+export type StudentVideosResume200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  expiresAt: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  partSizeBytes: number;
+  parts: StudentVideosResume200DataPartsItem[];
+  /**
+     * @items.minimum -9007199254740991
+     * @items.maximum 9007199254740991
+     */
+  receivedParts: number[];
+};
+
+export type StudentVideosResume200 = {
+  data: StudentVideosResume200Data;
+};
+
 export type StudentWorkoutsListParams = {
   /** @maxLength 100 */
   search?: string;
@@ -6572,6 +6914,218 @@ export type TemplatesInstantiate201 = {
   data: TemplatesInstantiate201Data;
 };
 
+export type TrainerVideosListParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId?: string;
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month?: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId?: string;
+  status?: TrainerVideosListStatus;
+};
+
+export type TrainerVideosListStatus = typeof TrainerVideosListStatus[keyof typeof TrainerVideosListStatus];
+
+
+export const TrainerVideosListStatus = {
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  REVIEWED: 'REVIEWED',
+} as const;
+
+export type TrainerVideosList200DataItemExercise = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type TrainerVideosList200DataItemStatus = typeof TrainerVideosList200DataItemStatus[keyof typeof TrainerVideosList200DataItemStatus];
+
+
+export const TrainerVideosList200DataItemStatus = {
+  UPLOADING: 'UPLOADING',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  REVIEWED: 'REVIEWED',
+} as const;
+
+export type TrainerVideosList200DataItemStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type TrainerVideosList200DataItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  durationSeconds: number;
+  exercise: TrainerVideosList200DataItemExercise;
+  /** @nullable */
+  feedback: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  note: string | null;
+  /** Só no detalhe de vídeo enviado; vale 1 hora e aceita Range */
+  playbackUrl: string | null;
+  reviewedAt: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  status: TrainerVideosList200DataItemStatus;
+  student: TrainerVideosList200DataItemStudent;
+  submittedAt: string | null;
+};
+
+export type TrainerVideosList200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type TrainerVideosList200 = {
+  data: TrainerVideosList200DataItem[];
+  page: TrainerVideosList200Page;
+};
+
+export type TrainerVideosPendingCount200Data = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  pending: number;
+};
+
+export type TrainerVideosPendingCount200 = {
+  data: TrainerVideosPendingCount200Data;
+};
+
+export type TrainerVideosDetail200DataExercise = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type TrainerVideosDetail200DataStatus = typeof TrainerVideosDetail200DataStatus[keyof typeof TrainerVideosDetail200DataStatus];
+
+
+export const TrainerVideosDetail200DataStatus = {
+  UPLOADING: 'UPLOADING',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  REVIEWED: 'REVIEWED',
+} as const;
+
+export type TrainerVideosDetail200DataStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type TrainerVideosDetail200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  durationSeconds: number;
+  exercise: TrainerVideosDetail200DataExercise;
+  /** @nullable */
+  feedback: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  note: string | null;
+  /** Só no detalhe de vídeo enviado; vale 1 hora e aceita Range */
+  playbackUrl: string | null;
+  reviewedAt: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  status: TrainerVideosDetail200DataStatus;
+  student: TrainerVideosDetail200DataStudent;
+  submittedAt: string | null;
+};
+
+export type TrainerVideosDetail200 = {
+  data: TrainerVideosDetail200Data;
+};
+
+export type TrainerVideosReviewBody = {
+  /** @maxLength 2000 */
+  feedback?: string;
+};
+
+export type TrainerVideosReview200DataExercise = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type TrainerVideosReview200DataStatus = typeof TrainerVideosReview200DataStatus[keyof typeof TrainerVideosReview200DataStatus];
+
+
+export const TrainerVideosReview200DataStatus = {
+  UPLOADING: 'UPLOADING',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  REVIEWED: 'REVIEWED',
+} as const;
+
+export type TrainerVideosReview200DataStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type TrainerVideosReview200Data = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  durationSeconds: number;
+  exercise: TrainerVideosReview200DataExercise;
+  /** @nullable */
+  feedback: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  note: string | null;
+  /** Só no detalhe de vídeo enviado; vale 1 hora e aceita Range */
+  playbackUrl: string | null;
+  reviewedAt: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sizeBytes: number;
+  status: TrainerVideosReview200DataStatus;
+  student: TrainerVideosReview200DataStudent;
+  submittedAt: string | null;
+};
+
+export type TrainerVideosReview200 = {
+  data: TrainerVideosReview200Data;
+};
+
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | undefined>)[]) => {
   const seen = new Set<string>();
   const layers: [string, string | readonly string[]][][] = [];
@@ -8531,6 +9085,163 @@ export const studentSessionsDetail = async (sessionId: string, options?: Paramet
 
 
 
+export const getStudentVideosListUrl = (params?: StudentVideosListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/me/videos?${stringifiedParams}` : `/me/videos`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Histórico de vídeos do aluno, mais recentes primeiro
+ */
+export const studentVideosList = async (params?: StudentVideosListParams, options?: Parameters<typeof apiFetch>[1]): Promise<StudentVideosList200> => {
+
+  return apiFetch<StudentVideosList200>(getStudentVideosListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentVideosStartUrl = () => {
+
+
+
+
+  return `/me/videos`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Inicia o envio de um vídeo de técnica (URLs das partes)
+ */
+export const studentVideosStart = async (studentVideosStartBody: StudentVideosStartBody, options?: Parameters<typeof apiFetch>[1]): Promise<StudentVideosStart201> => {
+
+  return apiFetch<StudentVideosStart201>(getStudentVideosStartUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(studentVideosStartBody)
+  }
+);}
+
+
+
+export const getStudentVideosRemoveUrl = (videoId: string,) => {
+
+
+
+
+  return `/me/videos/${videoId}`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Cancela o envio ou apaga o vídeo
+ */
+export const studentVideosRemove = async (videoId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getStudentVideosRemoveUrl(videoId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getStudentVideosDetailUrl = (videoId: string,) => {
+
+
+
+
+  return `/me/videos/${videoId}`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Detalhe do vídeo, com a URL para assistir e o comentário
+ */
+export const studentVideosDetail = async (videoId: string, options?: Parameters<typeof apiFetch>[1]): Promise<StudentVideosDetail200> => {
+
+  return apiFetch<StudentVideosDetail200>(getStudentVideosDetailUrl(videoId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentVideosCompleteUrl = (videoId: string,) => {
+
+
+
+
+  return `/me/videos/${videoId}/complete`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Fecha o envio: confere tamanho e formato e avisa o treinador
+ */
+export const studentVideosComplete = async (videoId: string, options?: Parameters<typeof apiFetch>[1]): Promise<StudentVideosComplete200> => {
+
+  return apiFetch<StudentVideosComplete200>(getStudentVideosCompleteUrl(videoId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+export const getStudentVideosResumeUrl = (videoId: string,) => {
+
+
+
+
+  return `/me/videos/${videoId}/upload`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary URLs novas e partes já recebidas, para retomar o envio
+ */
+export const studentVideosResume = async (videoId: string, options?: Parameters<typeof apiFetch>[1]): Promise<StudentVideosResume200> => {
+
+  return apiFetch<StudentVideosResume200>(getStudentVideosResumeUrl(videoId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getStudentWorkoutsListUrl = (params?: StudentWorkoutsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -9562,5 +10273,113 @@ export const templatesInstantiate = async (templateId: string,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(templatesInstantiateBody)
+  }
+);}
+
+
+
+export const getTrainerVideosListUrl = (params?: TrainerVideosListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/videos?${stringifiedParams}` : `/videos`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Vídeos recebidos dos alunos vinculados, mais recentes primeiro
+ */
+export const trainerVideosList = async (params?: TrainerVideosListParams, options?: Parameters<typeof apiFetch>[1]): Promise<TrainerVideosList200> => {
+
+  return apiFetch<TrainerVideosList200>(getTrainerVideosListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getTrainerVideosPendingCountUrl = () => {
+
+
+
+
+  return `/videos/pending-count`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Quantos vídeos aguardam revisão (indicador da aba)
+ */
+export const trainerVideosPendingCount = async ( options?: Parameters<typeof apiFetch>[1]): Promise<TrainerVideosPendingCount200> => {
+
+  return apiFetch<TrainerVideosPendingCount200>(getTrainerVideosPendingCountUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getTrainerVideosDetailUrl = (videoId: string,) => {
+
+
+
+
+  return `/videos/${videoId}`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Detalhe do vídeo, com a URL para assistir
+ */
+export const trainerVideosDetail = async (videoId: string, options?: Parameters<typeof apiFetch>[1]): Promise<TrainerVideosDetail200> => {
+
+  return apiFetch<TrainerVideosDetail200>(getTrainerVideosDetailUrl(videoId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getTrainerVideosReviewUrl = (videoId: string,) => {
+
+
+
+
+  return `/videos/${videoId}/review`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Marca como revisado, com comentário opcional para o aluno
+ */
+export const trainerVideosReview = async (videoId: string,
+    trainerVideosReviewBody: TrainerVideosReviewBody, options?: Parameters<typeof apiFetch>[1]): Promise<TrainerVideosReview200> => {
+
+  return apiFetch<TrainerVideosReview200>(getTrainerVideosReviewUrl(videoId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(trainerVideosReviewBody)
   }
 );}

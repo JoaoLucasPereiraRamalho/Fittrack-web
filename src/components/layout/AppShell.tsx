@@ -14,6 +14,8 @@ interface AppShellProps {
   isLoggingOut?: boolean;
   /** Ações extras na barra superior, compostas por quem monta o layout (ex.: feedback). */
   actions?: ReactNode;
+  /** Contadores ao lado dos itens do menu (ex.: vídeos aguardando revisão), por caminho. */
+  navigationBadges?: Record<string, number>;
 }
 
 export function AppShell({
@@ -21,6 +23,7 @@ export function AppShell({
   onLogout,
   isLoggingOut = false,
   actions,
+  navigationBadges,
 }: AppShellProps) {
   const [isNavigationOpen, setIsNavigationOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -62,6 +65,7 @@ export function AppShell({
       </a>
       <Sidebar
         isOpen={isNavigationOpen}
+        badges={navigationBadges}
         onNavigate={closeNavigation}
         userName={user?.name ?? null}
       />

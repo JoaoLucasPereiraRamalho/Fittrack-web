@@ -101,6 +101,12 @@ export const appRoutes: RouteObject[] = [
         }),
       },
       {
+        path: "/videos",
+        lazy: async () => ({
+          Component: (await import("@/routes/VideosPage")).default,
+        }),
+      },
+      {
         path: "/mensagens",
         lazy: async () => ({
           Component: (await import("@/routes/MessagesPage")).default,
